@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SPAANIC Codec Interface</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .module {
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .module h2 {
+      margin-top: 0;
+      color: #005a9c;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #005a9c;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .output {
+      margin-top: 10px;
+      font-size: 0.9em;
+      color: #333;
+      background: #e6f7ff;
+      padding: 8px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <h1>SPAANIC Codec Interface</h1>
+  <div class="container">
+
+    <div class="module">
+      <h2>1. Verbal (V-SIG)</h2>
+      <textarea placeholder="Type spoken words..."></textarea>
+      <button onclick="encode(this, 'V-SIG')">Encode</button>
+      <div class="output"></div>
+    </div>
+
+    <div class="module">
+      <h2>2. Nonverbal (NV-SIG)</h2>
+      <input type="text" placeholder="Describe gesture or expression..."/>
+      <button onclick="encode(this, 'NV-SIG')">Encode</button>
+      <div class="output"></div>
+    </div>
+
+    <div class="module">
+      <h2>3. Written (W-SIG)</h2>
+      <textarea placeholder="Enter written text..."></textarea>
+      <button onclick="encode(this, 'W-SIG')">Encode</button>
+      <div class="output"></div>
+    </div>
+
+    <div class="module">
+      <h2>4. Visual (VIS-SIG)</h2>
+      <input type="text" placeholder="Describe visual input..."/>
+      <button onclick="encode(this, 'VIS-SIG')">Encode</button>
+      <div class="output"></div>
+    </div>
+
+    <div class="module">
+      <h2>5. Auditory (AUD-SIG)</h2>
+      <input type="text" placeholder="Describe sound or tone..."/>
+      <button onclick="encode(this, 'AUD-SIG')">Encode</button>
+      <div class="output"></div>
+    </div>
+
+    <div class="module">
+      <h2>6. Tactile (TAC-SIG)</h2>
+      <input type="text" placeholder="Describe touch sensation..."/>
+      <button onclick="encode(this, 'TAC-SIG')">Encode</button>
+      <div class="output"></div>
+    </div>
+
+    <div class="module">
+      <h2>7. Emotional (EMO-SIG)</h2>
+      <input type="text" placeholder="Describe emotional state..."/>
+      <button onclick="encode(this, 'EMO-SIG')">Encode</button>
+      <div class="output"></div>
+    </div>
+
+  </div>
+
+  <script>
+    function encode(button, sigType) {
+      const module = button.parentElement;
+      const input = module.querySelector('textarea, input');
+      const output = module.querySelector('.output');
+      const value = input.value.trim();
+      if (!value) {
+        output.textContent = "Please enter a signal to encode.";
+        return;
+      }
+      const impulse = `[${sigType}]::${btoa(value).slice(0, 24)}...`;
+      output.textContent = `Encoded Impulse Packet: ${impulse}`;
+    }
+  </script>
+</body>
+</html>

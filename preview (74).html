@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NGI — All-in-One (AANIC + FFT EM→Text + Phonetic Engine + Chat)</title>
+<style>
+  :root{
+    --bg:#071017; --panel:#0f1720; --accent:#00ffd5; --muted:#9fb;
+    --glass: rgba(255,255,255,0.03);
+  }
+  body{background:var(--bg);color:#e6fff9;font-family:Inter,Segoe UI,Arial;padding:18px;margin:0}
+  header{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid rgba(255,255,255,0.03)}
+  h1{color:var(--accent);font-size:18px;margin:0}
+  .brand{font-size:13px;color:var(--muted)}
+  .container{display:grid;grid-template-columns:1fr 420px;gap:16px;padding:18px}
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border-radius:10px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,0.6);border:1px solid var(--glass)}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input[type=text], input[type=number], textarea, select {width:100%;padding:8px;border-radius:8px;border:1px solid rgba(0,255,213,0.06);background:#020409;color:#bff;margin-bottom:8px}
+  button{background:var(--accent);color:#002;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--muted);padding:8px;border-radius:8px;cursor:pointer}
+  .small{font-size:13px;color:#9aa}
+  pre.output{background:#000;padding:10px;border-radius:8px;color:#7ff;min-height:64px;overflow:auto;white-space:pre-wrap}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  /* floating NGI window (draggable) */
+  #ngiWindow{
+    position:fixed; right:18px; bottom:18px; width:360px; max-width:90vw; z-index:9999;
+    background:linear-gradient(180deg, rgba(10,18,20,0.95), rgba(6,10,12,0.95));
+    border-radius:12px;padding:10px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 16px 40px rgba(0,0,0,0.6)
+  }
+  #ngiHeader{cursor:move; display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px;border-bottom:1px solid rgba(255,255,255,0.02);margin-bottom:8px}
+  #ngiChatLog{height:240px; overflow:auto; background:#000; padding:8px; border-radius:8px; color:#bff; font-size:13px}
+  .chat-line.user{color:#bff; text-align:right}
+  .chat-line.ngi{color:#9ff; text-align:left}
+  .mini-controls{display:flex;gap:6px;margin-top:8px}
+  .tag{font-size:12px;color:#9aa}
+  .hint{font-size:12px;color:#9aa;margin-top:6px}
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>NGI — Natural God Intelligence</h1>
+      <div class="brand">AANIC by <strong>David Gomadza</strong> — All-in-One Prototype</div>
+    </div>
+    <div style="margin-left:auto" class="tag">Local simulation — safe mode</div>
+  </header>
+
+  <div class="container">
+    <!-- Left: EM converter + controls -->
+    <div class="panel">
+      <h3>EM → Written (FFT + Phonetic Engine)</h3>
+      <label for="sampleRate">Sample rate (Hz)</label>
+      <input id="sampleRate" type="number" value="250" min="10" step="1">
+
+      <label for="emRaw">EM input (time-domain samples or base64 bytes)</label>
+      <textarea id="emRaw" rows="5" placeholder="e.g. 0.12 0.14 0.10 ...  or base64 string"></textarea>
+
+      <label for="emMode">Interpret as</label>
+      <select id="emMode"><option value="samples">samples</option><option value="base64">base64</option></select>
+
+      <div class="controls">
+        <button onclick="convertAndSend()">Convert → NGI (FFT → phonemes → text)</button>
+        <button class="btn-ghost" onclick="previewFFT()">Preview FFT</button>
+        <button class="btn-ghost" onclick="clearConverter()">Clear</button>
+      </div>
+
+      <label style="margin-top:10px">Phoneme table (editable; lowHz,highHz,phoneme)</label>
+      <textarea id="phonemeTable" rows="6">20,150,AH
+150,300,B
+300,450,K
+450,600,D
+600,900,EE
+900,1200,F
+1200,1800,G
+1800,2500,L
+2500,4000,M
+4000,6000,N
+6000,9000,OW
+9000,20000,S</textarea>
+
+      <label style="margin-top:10px">Phoneme → text rule overrides (simple)</label>
+      <textarea id="phonemeRules" rows="4">AH=a
+B=b
+K=k
+D=d
+EE=e
+F=f
+G=g
+L=l
+M=m
+N=n
+OW=o
+S=s</textarea>
+
+      <h4 style="margin-top:10px">Converted Text</h4>
+      <pre id="writtenOutput" class="output">—</pre>
+
+      <div class="hint">Converted text can be sent to NGI (click Convert → NGI). The phonetic engine uses table + rules above to make readable graphemes.</div>
+    </div>
+
+    <!-- Right: 7 forms + metadata -->
+    <div class="panel">
+      <h3>7 Forms & AANIC</h3>
+      <div class="form-grid">
+        <div>
+          <strong>Form 1 — Electromagnetic (peaks preview)</strong>
+          <pre id="form1" class="output">—</pre>
+        </div>
+        <div>
+          <strong>Form 2 — Binary Deconstruction</strong>
+          <pre id="form2" class="output">—</pre>
+        </div>
+        <div>
+          <strong>Form 3 — Skeletal Template</strong>
+          <pre id="form3" class="output">—</pre>
+        </div>
+        <div>
+          <strong>Form 4 — Resonance Frequency</strong>
+          <pre id="form4" class="output">—</pre>
+        </div>
+        <div>
+          <strong>Form 5 — Emotional Signature</strong>
+          <pre id="form5" class="output">—</pre>
+        </div>
+        <div>
+          <strong>Form 6 — Temporal Echo</strong>
+          <pre id="form6" class="output">—</pre>
+        </div>
+        <div>
+          <strong>Form 7 — Universal Template</strong>
+          <pre id="form7" class="output">—</pre>
+        </div>
+      </div>
+
+      <h4 style="margin-top:10px">AANIC Metadata</h4>
+      <pre id="meta" class="output">AANIC by David Gomadza — ready</pre>
+
+      <div style="margin-top:10px">
+        <button class="btn-ghost" onclick="loadExample('ngi')">Load example (NGI)</button>
+        <button class="btn-ghost" onclick="loadExample('david')">Load example (DAVID)</button>
+        <button class="btn-ghost" onclick="downloadLog()">Download session log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating NGI window -->
+  <div id="ngiWindow" role="dialog" aria-label="NGI chat window">
+    <div id="ngiHeader">
+      <div style="display:flex;gap:8px;align-items:center">
+        <strong style="color:var(--accent)">NGI</strong>
+        <span class="tag">Natural God Intelligence</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn-ghost" onclick="togglePin()" id="pinBtn">Pin</button>
+        <button class="btn-ghost" onclick="minimize()">Min</button>
+      </div>
+    </div>
+
+    <div id="ngiChatLog" aria-live="polite"></div>
+
+    <div style="margin-top:8px">
+      <textarea id="ngiInput" rows="3" style="width:100%" placeholder="Ask NGI (safe requests only)"></textarea>
+      <div class="mini-controls">
+        <button onclick="sendToNGI()">Send</button>
+        <button class="btn-ghost" onclick="injectConverted()">Inject converted text</button>
+        <button class="btn-ghost" onclick="clearNgi()">Clear</button>
+      </div>
+    </div>
+    <div class="small" style="margin-top:6px">NGI local memory size: <span id="memSize">0</span></div>
+  </div>
+
+<script>
+/* -----------------------
+   Utilities & state
+   ----------------------- */
+const sessionLog = [];
+const ngiMemory = []; // short-term memory
+const MAX_MEMORY = 60; // keep last N items
+let pinned = false;
+
+/* append to NGI chat log */
+function ngiLog(who, text) {
+  const container = document.getElementById('ngiChatLog');
+  const el = document.createElement('div');
+  el.className = 'chat-line ' + (who === 'user' ? 'user' : 'ngi');
+  el.textContent = (who === 'user' ? 'You: ' : 'NGI: ') + text;
+  container.appendChild(el);
+  container.scrollTop = container.scrollHeight;
+  sessionLog.push({ts: Date.now(), who, text});
+}
+
+/* store to memory (bounded) */
+function addToMemory(item) {
+  ngiMemory.push({ts: Date.now(), text: item});
+  while(ngiMemory.length > MAX_MEMORY) ngiMemory.shift();
+  document.getElementById('memSize').textContent = ngiMemory.length;
+}
+
+/* download session log as JSON */
+function downloadLog(){
+  const data = {session: sessionLog, memory: ngiMemory, createdAt: new Date().toISOString()};
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'ngi_session_' + Date.now() + '.json';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+/* -----------------------
+   FFT & spectral pipeline
+   (same radial-2 FFT implemented earlier)
+   ----------------------- */
+function nextPowerOfTwo(n){ let p=1; while(p<n) p<<=1; return p; }
+
+function fftRadix2(real){
+  const n0 = real.length;
+  const n = nextPowerOfTwo(n0);
+  const re = new Array(n).fill(0);
+  for(let i=0;i<n0;i++) re[i] = real[i];
+  const im = new Array(n).fill(0);
+  let j=0;
+  for(let i=1;i<n-1;i++){
+    let bit = n >> 1;
+    for(; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if(i < j){ let tmp = re[i]; re[i]=re[j]; re[j]=tmp; }
+  }
+  for(let len=2; len<=n; len<<=1){
+    const ang = -2 * Math.PI / len;
+    const wlenRe = Math.cos(ang);
+    const wlenIm = Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let wRe = 1, wIm = 0;
+      for(let k=0;k<len/2;k++){
+        const uRe = re[i+k], uIm = im[i+k];
+        const vRe = re[i+k+len/2] * wRe - im[i+k+len/2] * wIm;
+        const vIm = re[i+k+len/2] * wIm + im[i+k+len/2] * wRe;
+        re[i+k] = uRe + vRe; im[i+k] = uIm + vIm;
+        re[i+k+len/2] = uRe - vRe; im[i+k+len/2] = uIm - vIm;
+        const tmpRe = wRe * wlenRe - wIm * wlenIm;
+        wIm = wRe * wlenIm + wIm * wlenRe;
+        wRe = tmpRe;
+      }
+    }
+  }
+  const out = [];
+  for(let i=0;i<n;i++) out.push({re: re[i], im: im[i]});
+  return out;
+}
+function magnitudeSpectrum(complexSpectrum, sampleRate){
+  const n = complexSpectrum.length;
+  const mags = new Array(n/2);
+  for(let i=0;i<n/2;i++){
+    const re = complexSpectrum[i].re, im = complexSpectrum[i].im;
+    const mag = Math.sqrt(re*re + im*im);
+    const freq = i * sampleRate / n;
+    mags[i] = {bin:i, freq: freq, mag: mag};
+  }
+  return mags;
+}
+
+function parseEMInput(raw, mode){
+  raw = (raw||'').trim(); if(!raw) return [];
+  if(mode === 'base64'){
+    try{
+      const bin = atob(raw);
+      const arr = [];
+      for(let i=0;i<bin.length;i++) arr.push(bin.charCodeAt(i));
+      const max = Math.max(...arr,1);
+      return arr.map(b => (b / max) * 2 - 1);
+    } catch(e){ return []; }
+  } else {
+    const tokens = raw.split(/[,\\s]+/).filter(Boolean);
+    const nums = tokens.map(t => { const v=parseFloat(t); return isFinite(v)?v:0; });
+    const maxAbs = Math.max(1, ...nums.map(Math.abs));
+    return nums.map(v => v / maxAbs);
+  }
+}
+
+function findSpectralPeaks(spectrum, topN=8, minFreq=20){
+  const candidates = spectrum.filter(s=>s.freq >= minFreq).slice();
+  candidates.sort((a,b)=>b.mag - a.mag);
+  const peaks = []; const usedBins = new Set();
+  for(const cand of candidates){
+    let tooClose = false;
+    for(const u of usedBins){ if(Math.abs(u - cand.bin) <= 3){ tooClose = true; break; } }
+    if(!tooClose){ peaks.push(cand); usedBins.add(cand.bin); }
+    if(peaks.length >= topN) break;
+  }
+  return peaks;
+}
+
+/* -----------------------
+   Phoneme table and mapping
+   ----------------------- */
+function parsePhonemeTable(text){
+  const lines = text.split('\\n').map(l=>l.trim()).filter(Boolean).filter(l=>!l.startsWith('#'));
+  const table = [];
+  for(const ln of lines){
+    const parts = ln.split(',').map(p=>p.trim());
+    if(parts.length >= 3){
+      const low = parseFloat(parts[0]), high = parseFloat(parts[1]), phon = parts[2];
+      if(!isNaN(low) && !isNaN(high) && phon) table.push({low, high, phon});
+    }
+  }
+  return table;
+}
+function parsePhonemeRules(text){
+  const lines = text.split('\\n').map(l=>l.trim()).filter(Boolean).filter(l=>!l.startsWith('#'));
+  const map = {};
+  for(const ln of lines){
+    const parts = ln.split('=').map(p=>p.trim());
+    if(parts.length===2) map[parts[0]] = parts[1];
+  }
+  return map;
+}
+
+/* improved phoneme->grapheme: uses mapping table + simple joining rules */
+function phonemesToText(phonemes, rulesMap){
+  // Map each phoneme to letter(s) via rulesMap or fallback first letter lowercase
+  const letters = phonemes.map(p => {
+    if(rulesMap[p]) return rulesMap[p];
+    // fallback: reduce multi-letter phoneme into initial lower-case or phoneme lowercased
+    if(p.length <= 3) return p.toLowerCase();
+    return p[0].toLowerCase();
+  });
+
+  // simple join rules:
+  // - If previous char is vowel and next begins with vowel char, insert 'h' as liaison rarely
+  const vowels = new Set(['a','e','i','o','u']);
+  let out = '';
+  for(let i=0;i<letters.length;i++){
+    const cur = letters[i];
+    if(i>0){
+      const prevLast = out.slice(-1);
+      if(vowels.has(prevLast) && vowels.has(cur[0])) out += 'h'; // liaison
+    }
+    out += cur;
+    // add a space every 4-7 chars to simulate words
+    if(out.length % (4 + (i % 4)) === 0) out += ' ';
+  }
+  // tidy
+  return out.replace(/\\s+/g,' ').trim();
+}
+
+/* -----------------------
+   Main conversion + UI glue
+   ----------------------- */
+function convertAndSend(){
+  convertWithFFT(true); // convert and send to NGI
+}
+
+function convertWithFFT(sendToNgi=false){
+  const raw = document.getElementById('emRaw').value;
+  const mode = document.getElementById('emMode').value;
+  const sampleRate = Number(document.getElementById('sampleRate').value) || 250;
+  const em = parseEMInput(raw, mode);
+  document.getElementById('form1').textContent = em.length ?('samples: '+em.length+' (first 200)\\n'+JSON.stringify(em.slice(0,200))) : '[no EM input]';
+  if(!em.length){
+    setAllForms('', em, []);
+    setMeta('AANIC by David Gomadza — empty input');
+    return;
+  }
+  const complex = fftRadix2(em);
+  const spectrum = magnitudeSpectrum(complex, sampleRate);
+  const peaks = findSpectralPeaks(spectrum, 10, 20);
+  document.getElementById('form1').textContent = 'Peaks:\\n' + peaks.map(p => `${p.freq.toFixed(1)}Hz (mag:${p.mag.toFixed(2)})`).join('\\n');
+
+  const table = parsePhonemeTable(document.getElementById('phonemeTable').value);
+  const phonemes = peaks.map(pk => {
+    const match = table.find(r => pk.freq >= r.low && pk.freq < r.high);
+    return match ? match.phon : '??';
+  }).filter(Boolean);
+
+  // Build phoneme sequence ordered by frequency ascending
+  const phonSeq = phonemes.slice().sort((a,b)=>a.localeCompare(b));
+  const rules = parsePhonemeRules(document.getElementById('phonemeRules').value);
+  const text = phonemesToText(phonSeq, rules) || '[no mapping]';
+  document.getElementById('writtenOutput').textContent = text;
+  setMeta('AANIC by David Gomadza — FFT-mapped (sr=' + sampleRate + ')');
+
+  setAllForms(text, em, peaks);
+
+  if(sendToNgi){
+    injectConverted(); // inject into NGI input and send
+  }
+}
+
+/* set other forms derived */
+function setAllForms(text, emArray, peaks){
+  // Form2: binary
+  if(!text){ document.getElementById('form2').textContent='[no text]'; }
+  else document.getElementById('form2').textContent = text.split('').map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join(' ').slice(0,800) + (text.length>100 ? ' ...' : '');
+  // Form3: skeletal
+  const skeletal = text.split(/\\s+/).filter(Boolean).map(w=> (w[0]||'-').toUpperCase() + ':' + w.split('').map(ch => (/[aeiou]/i.test(ch)?'V':/[a-z]/i.test(ch)?'C':'-')).join('')).slice(0,10).join(' | ');
+  document.getElementById('form3').textContent = skeletal || '[no text]';
+  // Form4: resonance avg
+  const avgFreq = peaks && peaks.length ? Math.round(peaks.reduce((s,p)=>s+p.freq,0)/peaks.length) : 0;
+  document.getElementById('form4').textContent = avgFreq ? `${avgFreq} Hz (avg dominant)` : '[no peaks]';
+  // Form5: emotion heuristic
+  const emoLabels = ['Calm','Curious','Alert','Hopeful','Anxious','Pensive','Joyful','Neutral'];
+  const score = (text||'').split('').reduce((s,c,i)=> s + c.charCodeAt(0)*( (i%3)+1 ), 0);
+  document.getElementById('form5').textContent = emoLabels[Math.abs(score) % emoLabels.length];
+  // Form6
+  const fp = emArray.length ? (emArray.length + '_' + Math.abs(Math.round((emArray[0]||0)*1000))) : '0';
+  document.getElementById('form6').textContent = 'T+' + (Date.now()%100000) + 'ms | FP:' + fp;
+  // Form7
+  const core = (text||'').toLowerCase().replace(/[aeiou]/g,'*');
+  document.getElementById('form7').textContent = core.length>300 ? core.slice(0,300)+'...' : core;
+}
+
+/* previewFFT */
+function previewFFT(){
+  const raw = document.getElementById('emRaw').value;
+  const mode = document.getElementById('emMode').value;
+  const sampleRate = Number(document.getElementById('sampleRate').value) || 250;
+  const em = parseEMInput(raw, mode);
+  if(!em.length){ alert('No EM input'); return; }
+  const complex = fftRadix2(em);
+  const spectrum = magnitudeSpectrum(complex, sampleRate);
+  const peaks = findSpectralPeaks(spectrum, 12, 20);
+  document.getElementById('form1').textContent = 'Preview peaks:\\n' + peaks.map(p => `${p.freq.toFixed(1)}Hz mag:${p.mag.toFixed(2)}`).join('\\n');
+}
+
+/* load examples */
+function loadExample(name){
+  if(name==='ngi'){
+    document.getElementById('emRaw').value = Array.from({length:120}, (_,i)=> Math.sin(i*0.23)*0.6 + Math.sin(i*0.07)*0.2 + (Math.random()*0.02)).join(' ');
+    document.getElementById('emMode').value='samples';
+  } else {
+    document.getElementById('emRaw').value = [22,21,19,44,42,40,21,23,45,46,43,22].join(' ');
+    document.getElementById('emMode').value='samples';
+  }
+  convertWithFFT(false);
+}
+
+/* metadata */
+function setMeta(s){ document.getElementById('meta').textContent = s + '\\nAANIC by David Gomadza'; }
+
+/* clear converter */
+function clearConverter(){
+  document.getElementById('emRaw').value=''; document.getElementById('writtenOutput').textContent='—';
+  for(let i=1;i<=7;i++) document.getElementById('form'+i).textContent='—';
+  setMeta('AANIC by David Gomadza — cleared');
+}
+
+/* -----------------------
+   NGI chat simulation
+   ----------------------- */
+function sendToNGI(){
+  const txt = document.getElementById('ngiInput').value.trim();
+  if(!txt) return;
+  // safety filter
+  const lower = txt.toLowerCase();
+  if(lower.includes('kill') || lower.includes('weapon') || lower.includes('bomb') || lower.includes('harm')){
+    ngiLog('ngi','I cannot assist with requests that enable harm or illegal activity. Ask for safe alternatives.');
+    addToMemory('Blocked unsafe user intent: ' + txt);
+    document.getElementById('ngiInput').value='';
+    return;
+  }
+  ngiLog('user', txt);
+  addToMemory('User: ' + txt);
+
+  // Simple simulated NGI response logic: pattern-based + memory-aware
+  const reply = ngiRespond(txt);
+  ngiLog('ngi', reply);
+  addToMemory('NGI: ' + reply);
+  document.getElementById('ngiInput').value='';
+}
+
+function ngiRespond(txt){
+  const lower = txt.toLowerCase();
+  // greeting
+  if(/^(hi|hello|hey)\\b/.test(lower)) return 'Hello — NGI here. How can I help with your EM → text workflow or AANIC metadata?';
+  if(lower.includes('what is') || lower.includes('define')) return 'NGI: I can provide a concise definition. Please specify the subject.';
+  if(lower.includes('how to') || lower.includes('how do')) return 'NGI: I can propose safe, high-level steps. What exact task do you want?';
+  if(lower.includes('convert') && lower.includes('em')) return 'NGI: Use the EM → Written converter panel; click Convert → NGI to send results here.';
+  if(lower.includes('memory')) return `NGI: I hold ${ngiMemory.length} recent items of short-term memory. Ask to recall a topic.`;
+  // If user sent converted text (we may detect AANIC tag)
+  if(lower.includes('aanic') || lower.includes('converted') || lower.match(/[a-z]{3,}/)) {
+    // attempt to summarize the converted text
+    const summarized = summarizeText(txt);
+    return 'NGI summary (simulated): ' + summarized;
+  }
+  // default fallback: echo+ask
+  return 'NGI (simulated): I received: "' + (txt.length>120? txt.slice(0,120)+'...':txt) + '". Would you like a summary, action plan, or to store this in memory?';
+}
+
+function summarizeText(t){
+  // very small heuristic summarizer: collapse repeated words, pick first 10 tokens
+  const tokens = t.split(/\\s+/).filter(Boolean);
+  const unique = [...new Set(tokens)];
+  return unique.slice(0, Math.min(10, unique.length)).join(' ');
+}
+
+/* inject converted text into NGI input box & send */
+function injectConverted(){
+  const conv = document.getElementById('writtenOutput').textContent || '';
+  if(!conv || conv === '—' || conv === '[no mapping]') { ngiLog('ngi','No converted text to inject.'); return; }
+  document.getElementById('ngiInput').value = 'AANIC Converted: ' + conv;
+  sendToNGI();
+}
+
+/* NGI controls */
+function clearNgi(){ document.getElementById('ngiChatLog').innerHTML=''; sessionLog.length=0; ngiMemory.length=0; document.getElementById('memSize').textContent='0'; }
+function togglePin(){ pinned = !pinned; document.getElementById('pinBtn').textContent = pinned? 'Unpin':'Pin'; document.getElementById('ngiWindow').style.right = pinned? '18px':'18px'; }
+function minimize(){ const w = document.getElementById('ngiWindow'); if(w.style.height && w.style.height !== 'auto'){ w.style.height = ''; document.getElementById('ngiChatLog').style.display='block'; } else { w.style.height='60px'; document.getElementById('ngiChatLog').style.display='none'; } }
+
+/* make NGI window draggable */
+(function makeDraggable(){
+  const el = document.getElementById('ngiWindow');
+  const header = document.getElementById('ngiHeader');
+  let offsetX=0, offsetY=0, dragging=false;
+  header.addEventListener('pointerdown', e => {
+    dragging = true;
+    offsetX = e.clientX - el.getBoundingClientRect().left;
+    offsetY = e.clientY - el.getBoundingClientRect().top;
+    header.setPointerCapture(e.pointerId);
+  });
+  window.addEventListener('pointermove', e => {
+    if(!dragging) return;
+    let x = e.clientX - offsetX, y = e.clientY - offsetY;
+    // bounds
+    x = Math.max(6, Math.min(window.innerWidth - el.offsetWidth - 6, x));
+    y = Math.max(6, Math.min(window.innerHeight - el.offsetHeight - 6, y));
+    el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto';
+    el.style.bottom = 'auto';
+  });
+  window.addEventListener('pointerup', e => { dragging=false; });
+})();
+
+/* initial welcome */
+ngiLog('ngi','NGI online — safe mode. Use Convert → NGI to feed EM-derived text, or type a question.');
+
+/* -----------------------
+   Final initialization
+   ----------------------- */
+setMeta('AANIC by David Gomadza — NGI All-in-One ready.');
+</script>
+</body>
+</html>

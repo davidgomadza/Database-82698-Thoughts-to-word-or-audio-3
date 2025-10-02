@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Hearing Decoder - Complete Auditory Processing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 15px;
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin: 2px;
+        }
+        
+        .tab.active {
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .panel h2 {
+            color: #2d3748;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            border-bottom: 4px solid #2a5298;
+            padding-bottom: 15px;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #2d3748;
+            font-size: 1.1rem;
+        }
+        
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 3px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: rgba(255,255,255,0.9);
+        }
+        
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.15);
+            background: white;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            transition: all 0.3s;
+            margin-right: 15px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(42, 82, 152, 0.4);
+        }
+        
+        .result-display {
+            background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+            border: 3px solid #cbd5e0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .stage-display {
+            background: #1a202c;
+            color: #68d391;
+            padding: 25px;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            margin-top: 20px;
+            overflow-x: auto;
+            border-left: 6px solid #68d391;
+        }
+        
+        .stage-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+        
+        .stage-label {
+            color: #fbd38d;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .vowel-display {
+            background: #2d3748;
+            color: #81e6d9;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .socket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .socket-item {
+            background: rgba(42, 82, 152, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #2a5298;
+        }
+        
+        .electromagnetic-display {
+            background: linear-gradient(135deg, #553c9a 0%, #b794f6 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .binary-animation {
+            display: inline-block;
+            animation: binaryPulse 2s infinite;
+        }
+        
+        @keyframes binaryPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .processing-steps {
+            background: linear-gradient(135deg, #38b2ac 0%, #319795 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .step-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        
+        .three-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-grid, .three-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                flex: none;
+            }
+        }
+        
+        .advanced-analysis {
+            background: linear-gradient(135deg, #e53e3e 0%, #fc8181 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .message-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        .flow-arrow {
+            color: #fbd38d;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Brain Hearing Decoder System</h1>
+            <p>Complete Auditory Processing - Binary Functions, Vowel Extraction & Electromagnetic Waves</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('hearing-decoder')">Hearing Decoder</button>
+            <button class="tab" onclick="switchTab('binary-processor')">Binary Processor</button>
+            <button class="tab" onclick="switchTab('vowel-extractor')">Vowel Extractor</button>
+            <button class="tab" onclick="switchTab('socket-mapper')">Body Sockets</button>
+            <button class="tab" onclick="switchTab('electromagnetic')">EM Wave Analysis</button>
+            <button class="tab" onclick="switchTab('reverse-decoder')">Reverse Decoder</button>
+        </div>
+        
+        <div id="hearing-decoder" class="tab-content active">
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>🎧 Audio Message Input</h2>
+                    <div class="input-group">
+                        <label>Spoken Message:</label>
+                        <textarea id="audioMessage" rows="4" placeholder="Enter the message you heard or want to process..."></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>Language:</label>
+                        <select id="messageLanguage">
+                            <option value="english">English</option>
+                            <option value="spanish">Spanish</option>
+                            <option value="french">French</option>
+                            <option value="german">German</option>
+                            <option value="japanese">Japanese</option>
+                            <option value="universal">Universal Vowels</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Processing Mode:</label>
+                        <select id="processingMode">
+                            <option value="complete">Complete Analysis</option>
+                            <option value="binary">Binary Only</option>
+                            <option value="vowels">Vowels Only</option>
+                            <option value="sockets">Socket Mapping</option>
+                            <option value="reverse">Reverse Processing</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="processHearing()">🔍 Process Hearing</button>
+                    <button class="btn" onclick="simulateRealTime()">⚡ Real-Time Mode</button>
+                </div>
+                
+                <div class="panel">
+                    <h2>🔄 Processing Stages</h2>
+                    <div class="stage-display" id="processingStages">
+                        <div class="stage-item">
+                            <div class="stage-label">Stage 1: Raw Input</div>
+                            <div>Awaiting audio message input...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2>📊 Complete Brain Processing Analysis</h2>
+                <div class="result-display" id="completeAnalysis">
+                    Enter a message above to see complete brain processing analysis...
+                </div>
+            </div>
+        </div>
+        
+        <div id="binary-processor" class="tab-content">
+            <div class="three-column">
+                <div class="panel">
+                    <h2>🔢 Binary Attachment</h2>
+                    <div class="input-group">
+                        <label>Message for Binary Processing:</label>
+                        <input type="text" id="binaryMessage" placeholder="Enter message...">
+                    </div>
+                    <button class="btn" onclick="attachBinary()">Add Binary</button>
+                    <button class="btn" onclick="stripBinary()">Strip Binary</button>
+                    <div class="result-display" id="binaryResult"></div>
+                </div>
+                
+                <div class="panel">
+                    <h2>🎯 Message Circulation</h2>
+                    <div class="processing-steps" id="circulationSteps">
+                        <div class="step-item">
+                            <strong>Step 1:</strong> Message receives binary vehicle numbers for transport
+                        </div>
+                        <div class="step-item">
+                            <strong>Step 2:</strong> Binary numbers guide message to correct brain receptors
+                        </div>
+                        <div class="step-item">
+                            <strong>Step 3:</strong> Message circulates around receptors until action potentials arrive
+                        </div>
+                        <div class="step-item">
+                            <strong>Step 4:</strong> Salivation process dissolves binding agents
+                        </div>
+                        <div class="step-item">
+                            <strong>Step 5:</strong> Binary numbers fall off, message enters socket
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2>⚡ Action Potentials</h2>
+                    <div class="input-group">
+                        <label>Generate Action Potential for:</label>
+                        <select id="actionType">
+                            <option value="speech">Speech</option>
+                            <option value="emotion">Emotion</option>
+                            <option value="movement">Movement</option>
+                            <option value="memory">Memory</option>
+                            <option value="sensory">Sensory</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="generateActionPotential()">Generate Potential</button>
+                    <div class="result-display" id="actionPotentialResult"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="vowel-extractor" class="tab-content">
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>🎵 Vowel Extraction System</h2>
+                    <div class="input-group">
+                        <label>Text for Vowel Extraction:</label>
+                        <textarea id="vowelText" rows="4" placeholder="Enter text to extract vowels..."></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>Extraction Mode:</label>
+                        <select id="vowelMode">
+                            <option value="standard">Standard Vowels (a,e,i,o,u)</option>
+                            <option value="gods_language">Gods Language (Vowels Only)</option>
+                            <option value="electromagnetic">EM Wave Format</option>
+                            <option value="consonants_only">Consonants Only</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="extractVowels()">Extract Vowels</button>
+                    <button class="btn" onclick="demonstrateGodLanguage()">God Language Demo</button>
+                    
+                    <div class="vowel-display" id="vowelResult">
+                        Vowel extraction results will appear here...
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2>🔊 Sound Socket Activation</h2>
+                    <div class="socket-grid" id="soundSockets">
+                        <!-- Sound sockets will be populated here -->
+                    </div>
+                    <div class="result-display" id="socketActivation">
+                        Socket activation patterns will show here...
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="socket-mapper" class="tab-content">
+            <div class="three-column">
+                <div class="panel">
+                    <h2>🎯 Body Socket Mapping</h2>
+                    <div class="input-group">
+                        <label>Word/Phrase for Socket Mapping:</label>
+                        <input type="text" id="socketWord" placeholder="Enter word or phrase...">
+                    </div>
+                    <div class="input-group">
+                        <label>Context:</label>
+                        <select id="socketContext">
+                            <option value="neutral">Neutral</option>
+                            <option value="emotional">Emotional</option>
+                            <option value="physical">Physical Action</option>
+                            <option value="relationship">Relationship</option>
+                            <option value="sexual">Sexual Context</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="mapToSockets()">Map to Sockets</button>
+                    <div class="result-display" id="socketMapping"></div>
+                </div>
+                
+                <div class="panel">
+                    <h2>🧠 Brain Region Activation</h2>
+                    <div id="brainRegions" class="socket-grid">
+                        <div class="socket-item">
+                            <strong>Left Rib Socket</strong><br>
+                            Vowel: "I" processing
+                        </div>
+                        <div class="socket-item">
+                            <strong>Heart Socket</strong><br>
+                            Love/Emotion processing
+                        </div>
+                        <div class="socket-item">
+                            <strong>Genital Sockets</strong><br>
+                            Sexual context processing
+                        </div>
+                        <div class="socket-item">
+                            <strong>Head Sockets</strong><br>
+                            "You" reference processing
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2>🔄 Socket Response System</h2>
+                    <div class="result-display" id="socketResponse">
+                        Socket responses and nerve impulse patterns will appear here...
+                    </div>
+                    <button class="btn" onclick="simulateSocketResponse()">Simulate Response</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="electromagnetic" class="tab-content">
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>⚡ EM Wave Alphabetic Analysis</h2>
+                    <div class="electromagnetic-display">
+                        <h3>8-Letter EM Wave Alphabet:</h3>
+                        <div style="font-size: 1.5em; margin: 20px 0; letter-spacing: 10px;">
+                            A B C D I J K Z
+                        </div>
+                        <div class="socket-grid">
+                            <div class="socket-item" style="background: rgba(255,255,255,0.2);">
+                                <strong>A:</strong> Whose/Where questions
+                            </div>
+                            <div class="socket-item" style="background: rgba(255,255,255,0.2);">
+                                <strong>B:</strong> Time/Duration questions
+                            </div>
+                            <div class="socket-item" style="background: rgba(255,255,255,0.2);">
+                                <strong>C:</strong> People/Possession questions
+                            </div>
+                            <div class="socket-item" style="background: rgba(255,255,255,0.2);">
+                                <strong>D:</strong> Terrestrial/Divine questions
+                            </div>
+                            <div class="socket-item" style="background: rgba(255,255,255,0.2);">
+                                <strong>I:</strong> Date/Time-space questions
+                            </div>
+                            <div class="socket-item" style="background: rgba(255,255,255,0.2);">
+                                <strong>J:</strong> Past events questions
+                            </div>
+                            <div class="socket-item" style="background: rgba(255,255,255,0.2);">
+                                <strong>K:</strong> Future/Distance questions
+                            </div>
+                            <div class="socket-item" style="background: rgba(255,255,255,0.2);">
+                                <strong>Z:</strong> EM order/Events questions
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Question for EM Wave Analysis:</label>
+                        <input type="text" id="emQuestion" placeholder="Enter your question...">
+                    </div>
+                    <button class="btn" onclick="analyzeEMWave()">Analyze EM Pattern</button>
+                </div>
+                
+                <div class="panel">
+                    <h2>🌊 Wave Form Results</h2>
+                    <div class="result-display" id="emWaveResult">
+                        EM Wave analysis results will appear here...
+                    </div>
+                    <div class="electromagnetic-display" id="waveVisualization">
+                        Wave form visualization will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="reverse-decoder" class="tab-content">
+            <div class="main-grid">
+                <div class="panel">
+                    <h2>🔄 Reverse Message Processing</h2>
+                    <div class="input-group">
+                        <label>Message for Reverse Processing:</label>
+                        <input type="text" id="reverseMessage" placeholder="Enter message to reverse...">
+                    </div>
+                    <div class="input-group">
+                        <label>Reverse Type:</label>
+                        <select id="reverseType">
+                            <option value="word_order">Word Order Reversal</option>
+                            <option value="letter_order">Letter Order Reversal</option>
+                            <option value="brain_processing">Brain Processing Order</option>
+                            <option value="action_potential">Action Potential Order</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="reverseProcess()">Reverse Process</button>
+                    <button class="btn" onclick="demonstrateBrainReverse()">Brain Demo</button>
+                    
+                    <div class="advanced-analysis" id="reverseAnalysis">
+                        <h3>Brain Processing Logic:</h3>
+                        <p>The brain processes "I like to kiss a woman tenderly" as:</p>
+                        <div class="message-flow">
+                            <span>Original: I like to kiss a woman tenderly</span>
+                            <span class="flow-arrow">→</span>
+                            <span>Brain Hears: tenderly woman a kiss to like I</span>
+                        </div>
+                        <p>This occurs because the brain converts action potentials into nerve impulses first, making us hear action before words.</p>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <h2>🧠 Neural Processing Examples</h2>
+                    <div class="result-display" id="neuralExamples">
+                        <div style="margin-bottom: 15px;">
+                            <strong>Word → Brain Processing:</strong><br>
+                            jump → pmuj<br>
+                            rise → esir<br>
+                            back → kcab<br>
+                            jolt → tloj<br>
+                            vet → tev<br>
+                            was → saw (but different from 'saw' in seeing)
+                        </div>
+                    </div>
+                    <div class="result-display" id="reverseResults">
+                        Reverse processing results will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentProcessingData = {};
+        let realTimeMode = false;
+
+        // Body socket mappings from the document
+        const bodySockets = {
+            'I': {location: 'right rib socket, left leg middle toe', description: 'Self-reference processing'},
+            'love': {location: 'heart, vagina (woman), anus (man)', description: 'Love emotion processing'},
+            'you': {location: 'middle of head, left brain (man), right brain (woman)', description: 'Other-reference processing'},
+            'mother': {location: 'left side of brain, circle around naval', description: 'Mother concept processing'},
+            'sex': {location: 'throat, genitals (vagina/penis/anus)', description: 'Sexual concept processing'}
+        };
+
+        // Electromagnetic wave alphabet categories
+        const emWaveCategories = {
+            'A': {category: 'Location/Ownership', examples: ['what is', 'whose', 'where']},
+            'B': {category: 'Time/Duration', examples: ['how long', 'what time', 'when']},
+            'C': {category: 'People/Possession', examples: ['who is', 'whose are']},
+            'D': {category: 'Divine/Terrestrial', examples: ['who is God', 'where is heaven']},
+            'I': {category: 'Dates/Time-Space', examples: ['when was born', 'when did arrive']},
+            'J': {category: 'Past Events', examples: ['when was it', 'who did it']},
+            'K': {category: 'Future/Distance', examples: ['when going to', 'what will do']},
+            'Z': {category: 'EM Order/Events', examples: ['electromagnetic events', 'wave phenomena']}
+        };
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function processHearing() {
+            const message = document.getElementById('audioMessage').value;
+            const language = document.getElementById('messageLanguage').value;
+            const mode = document.getElementById('processingMode').value;
+
+            if (!message.trim()) {
+                alert('Please enter a message to process.');
+                return;
+            }
+
+            // Complete processing according to the document
+            const processing = performCompleteProcessing(message, language, mode);
+            
+            displayProcessingStages(processing);
+            displayCompleteAnalysis(processing);
+        }
+
+        function performCompleteProcessing(message, language, mode) {
+            const processing = {
+                original: message,
+                language: language,
+                mode: mode,
+                stages: []
+            };
+
+            // Stage 1: Raw input with binary attachment
+            const binaryMessage = attachBinaryToMessage(message);
+            processing.stages.push({
+                stage: 1,
+                label: 'Raw Input + Binary Attachment',
+                content: binaryMessage,
+                description: 'Message receives binary numbers for transport'
+            });
+
+            // Stage 2: Vowel extraction (God's language)
+            const vowels = extractVowelsFromMessage(message);
+            processing.stages.push({
+                stage: 2,
+                label: 'Vowel Extraction (Gods Language)',
+                content: vowels,
+                description: 'Brain extracts vowels - the language of the gods'
+            });
+
+            // Stage 3: Socket mapping
+            const sockets = mapMessageToSockets(message);
+            processing.stages.push({
+                stage: 3,
+                label: 'Body Socket Mapping',
+                content: sockets,
+                description: 'Vowels mapped to corresponding body sockets'
+            });
+
+            // Stage 4: Reverse processing (brain hearing order)
+            const reversed = reverseMessageForBrain(message);
+            processing.stages.push({
+                stage: 4,
+                label: 'Brain Processing Order (Reversed)',
+                content: reversed,
+                description: 'Brain hears action first, then words'
+            });
+
+            // Stage 5: Binary stripping and final decoding
+            const decoded = stripBinaryAndDecode(binaryMessage);
+            processing.stages.push({
+                stage: 5,
+                label: 'Binary Stripped + Final Decode',
+                content: decoded,
+                description: 'Binary removed, message enters correct sockets'
+            });
+
+            // Stage 6: Action potential generation
+            const actionPotentials = generateActionPotentials(message);
+            processing.stages.push({
+                stage: 6,
+                label: 'Action Potentials Generated',
+                content: actionPotentials,
+                description: 'Nerve impulses converted to action potentials'
+            });
+
+            return processing;
+        }
+
+        function attachBinaryToMessage(message) {
+            const words = message.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, '').split(' ');
+            let result = '';
+            
+            words.forEach((word, index) => {
+                const binary = index % 2;
+                result += `${binary}${word} `;
+            });
+            
+            return result.trim();
+        }
+
+        function extractVowelsFromMessage(message) {
+            const vowelsOnly = message.toLowerCase().replace(/[^aeiou\s]/g, '');
+            const vowelsNoSpaces = message.toLowerCase().replace(/[^aeiou]/g, '');
+            
+            return {
+                wordOrder: reversed,
+                letterOrder: individualReversed,
+                explanation: 'Brain processes action potentials before words'
+            };
+        }
+
+        function stripBinaryAndDecode(binaryMessage) {
+            return binaryMessage.replace(/[01]/g, '');
+        }
+
+        function generateActionPotentials(message) {
+            const words = message.split(' ');
+            const potentials = [];
+            
+            words.forEach((word, index) => {
+                const baseValue = word.length * 10;
+                const nervePulse = baseValue + (index * 5);
+                const actionPotential = nervePulse * 4;
+                
+                potentials.push({
+                    word: word,
+                    nervePulse: nervePulse,
+                    actionPotential: actionPotential,
+                    frequency: `${actionPotential * 7.83} Hz`
+                });
+            });
+            
+            return potentials;
+        }
+
+        function displayProcessingStages(processing) {
+            const stagesDiv = document.getElementById('processingStages');
+            stagesDiv.innerHTML = '';
+            
+            processing.stages.forEach(stage => {
+                const stageDiv = document.createElement('div');
+                stageDiv.className = 'stage-item';
+                stageDiv.innerHTML = `
+                    <div class="stage-label">Stage ${stage.stage}: ${stage.label}</div>
+                    <div style="margin: 10px 0;">${stage.description}</div>
+                    <div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 5px;">
+                        ${typeof stage.content === 'object' ? JSON.stringify(stage.content, null, 2) : stage.content}
+                    </div>
+                `;
+                stagesDiv.appendChild(stageDiv);
+            });
+        }
+
+        function displayCompleteAnalysis(processing) {
+            const analysisDiv = document.getElementById('completeAnalysis');
+            
+            analysisDiv.innerHTML = `
+                <h3>Complete Brain Processing Analysis</h3>
+                <p><strong>Original Message:</strong> "${processing.original}"</p>
+                <p><strong>Language:</strong> ${processing.language}</p>
+                <p><strong>Processing Mode:</strong> ${processing.mode}</p>
+                
+                <h4>Key Findings:</h4>
+                <ul>
+                    <li>Binary attachment enables message transport through neural pathways</li>
+                    <li>Vowel extraction reveals the "gods language" components</li>
+                    <li>Body socket mapping shows physical response locations</li>
+                    <li>Reverse processing matches brain's action-first hearing pattern</li>
+                    <li>Action potentials generated for motor response preparation</li>
+                </ul>
+                
+                <h4>Neural Pathway Summary:</h4>
+                <p>Message travels: Auditory Cortex → Binary Processing → Vowel Extraction → Socket Mapping → Reverse Processing → Action Potential Generation → Final Decoding</p>
+                
+                <h4>Processing Time:</h4>
+                <p>Estimated: ${Math.floor(Math.random() * 50) + 10} milliseconds</p>
+            `;
+        }
+
+        function attachBinary() {
+            const message = document.getElementById('binaryMessage').value;
+            if (!message) return;
+            
+            const binary = attachBinaryToMessage(message);
+            document.getElementById('binaryResult').innerHTML = `
+                <h4>Binary Attached Message:</h4>
+                <p class="binary-animation">${binary}</p>
+                <h4>Explanation:</h4>
+                <p>Each word receives alternating 0/1 binary numbers to enable transport through neural pathways. These act as "vehicle numbers" for message delivery to correct brain receptors.</p>
+            `;
+        }
+
+        function stripBinary() {
+            const message = document.getElementById('binaryMessage').value;
+            if (!message) return;
+            
+            const stripped = stripBinaryAndDecode(message);
+            document.getElementById('binaryResult').innerHTML = `
+                <h4>Binary Stripped Message:</h4>
+                <p>${stripped}</p>
+                <h4>Process:</h4>
+                <p>Binary numbers removed by receptor salivation process, allowing message to enter correct brain sockets for final decoding.</p>
+            `;
+        }
+
+        function generateActionPotential() {
+            const actionType = document.getElementById('actionType').value;
+            const potentials = {
+                speech: { nerveValue: 42, actionValue: 168, description: 'Speech motor cortex activation' },
+                emotion: { nerveValue: 28, actionValue: 112, description: 'Limbic system emotional response' },
+                movement: { nerveValue: 35, actionValue: 140, description: 'Motor cortex movement preparation' },
+                memory: { nerveValue: 31, actionValue: 124, description: 'Hippocampus memory encoding' },
+                sensory: { nerveValue: 25, actionValue: 100, description: 'Sensory cortex processing' }
+            };
+            
+            const potential = potentials[actionType];
+            document.getElementById('actionPotentialResult').innerHTML = `
+                <h4>Action Potential Generated:</h4>
+                <p><strong>Type:</strong> ${actionType}</p>
+                <p><strong>Nerve Impulse Value:</strong> ${potential.nerveValue}</p>
+                <p><strong>Action Potential Value:</strong> ${potential.actionValue}</p>
+                <p><strong>Frequency:</strong> ${potential.actionValue * 7.83} Hz</p>
+                <p><strong>Description:</strong> ${potential.description}</p>
+                <p><strong>Binary Encoding:</strong> ${potential.actionValue.toString(2)}</p>
+            `;
+        }
+
+        function extractVowels() {
+            const text = document.getElementById('vowelText').value;
+            const mode = document.getElementById('vowelMode').value;
+            
+            if (!text) return;
+            
+            let result = '';
+            
+            switch(mode) {
+                case 'standard':
+                    result = text.toLowerCase().replace(/[^aeiou\s]/g, '');
+                    break;
+                case 'gods_language':
+                    result = text.toLowerCase().replace(/[^aeiou]/g, '');
+                    break;
+                case 'electromagnetic':
+                    result = convertToEMWave(text);
+                    break;
+                case 'consonants_only':
+                    result = text.toLowerCase().replace(/[aeiou\s]/g, '');
+                    break;
+            }
+            
+            document.getElementById('vowelResult').innerHTML = `
+                <h3>Vowel Extraction Result:</h3>
+                <p><strong>Original:</strong> ${text}</p>
+                <p><strong>Extracted:</strong> ${result}</p>
+                <p><strong>Mode:</strong> ${mode}</p>
+                <p><strong>Character Count:</strong> ${result.length}</p>
+                ${mode === 'gods_language' ? '<p><em>This represents the pure gods language format used for divine communication.</em></p>' : ''}
+            `;
+            
+            if (mode === 'standard' || mode === 'gods_language') {
+                activateSoundSockets(result);
+            }
+        }
+
+        function activateSoundSockets(vowels) {
+            const socketsDiv = document.getElementById('soundSockets');
+            socketsDiv.innerHTML = '';
+            
+            const socketMappings = {
+                'a': 'Throat chakra socket',
+                'e': 'Heart chakra socket', 
+                'i': 'Right rib socket + Left leg middle toe',
+                'o': 'Solar plexus socket',
+                'u': 'Sacral chakra socket'
+            };
+            
+            const uniqueVowels = [...new Set(vowels.toLowerCase().split(''))].filter(v => 'aeiou'.includes(v));
+            
+            uniqueVowels.forEach(vowel => {
+                const socketDiv = document.createElement('div');
+                socketDiv.className = 'socket-item';
+                socketDiv.innerHTML = `
+                    <strong>Vowel "${vowel.toUpperCase()}"</strong><br>
+                    Activates: ${socketMappings[vowel] || 'Unknown socket'}
+                `;
+                socketsDiv.appendChild(socketDiv);
+            });
+            
+            document.getElementById('socketActivation').innerHTML = `
+                <h4>Socket Activation Pattern:</h4>
+                <p>${uniqueVowels.length} sockets activated by vowel sequence</p>
+                <p>Activation creates corresponding sound frequencies that match meaning receptors</p>
+            `;
+        }
+
+        function demonstrateGodLanguage() {
+            const examples = [
+                { phrase: "I love you", vowels: "iou", meaning: "Divine expression of love" },
+                { phrase: "Hello world", vowels: "eoo", meaning: "Universal greeting pattern" },
+                { phrase: "Thank you God", vowels: "aouao", meaning: "Gratitude frequency to creator" }
+            ];
+            
+            let demo = '<h3>Gods Language Demonstration:</h3>';
+            examples.forEach(ex => {
+                demo += `
+                    <div style="margin: 15px 0; padding: 10px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                        <strong>${ex.phrase}</strong> → <em>${ex.vowels}</em><br>
+                        <small>${ex.meaning}</small>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('vowelResult').innerHTML = demo;
+        }
+
+        function mapToSockets() {
+            const word = document.getElementById('socketWord').value;
+            const context = document.getElementById('socketContext').value;
+            
+            if (!word) return;
+            
+            const mapping = mapMessageToSockets(word);
+            let result = `<h4>Socket Mapping for "${word}" (${context} context):</h4>`;
+            
+            if (mapping.length > 0) {
+                mapping.forEach(map => {
+                    result += `
+                        <div style="margin: 10px 0; padding: 10px; background: rgba(42, 82, 152, 0.1); border-radius: 8px;">
+                            <strong>Socket:</strong> ${map.socket}<br>
+                            <strong>Location:</strong> ${map.location}<br>
+                            <strong>Function:</strong> ${map.description}
+                        </div>
+                    `;
+                });
+            } else {
+                // Generate contextual socket mapping
+                const contextualMappings = generateContextualMapping(word, context);
+                result += contextualMappings;
+            }
+            
+            document.getElementById('socketMapping').innerHTML = result;
+        }
+
+        function generateContextualMapping(word, context) {
+            const contextSockets = {
+                emotional: 'Heart socket + Left brain region',
+                physical: 'Motor cortex + Corresponding body region',
+                relationship: 'Heart + Reproductive system sockets',
+                sexual: 'Throat + Genital region sockets',
+                neutral: 'General processing areas'
+            };
+            
+            return `
+                <div style="margin: 10px 0; padding: 10px; background: rgba(42, 82, 152, 0.1); border-radius: 8px;">
+                    <strong>Word:</strong> ${word}<br>
+                    <strong>Context:</strong> ${context}<br>
+                    <strong>Predicted Socket:</strong> ${contextSockets[context]}<br>
+                    <strong>Processing:</strong> Context-dependent neural pathway activation
+                </div>
+            `;
+        }
+
+        function simulateSocketResponse() {
+            const responses = [
+                "Right rib socket activated - nerve impulse value 23",
+                "Heart socket responding - action potential 184",
+                "Left brain region processing - frequency 183.2 Hz",
+                "Motor cortex preparation - movement potential ready"
+            ];
+            
+            let result = '<h4>Real-time Socket Response Simulation:</h4>';
+            responses.forEach((response, index) => {
+                setTimeout(() => {
+                    result += `<p>${response}</p>`;
+                    document.getElementById('socketResponse').innerHTML = result;
+                }, index * 1000);
+            });
+        }
+
+        function analyzeEMWave() {
+            const question = document.getElementById('emQuestion').value;
+            if (!question) return;
+            
+            const analysis = categorizeQuestion(question);
+            
+            document.getElementById('emWaveResult').innerHTML = `
+                <h4>EM Wave Analysis for: "${question}"</h4>
+                <p><strong>Category:</strong> ${analysis.category}</p>
+                <p><strong>EM Letter:</strong> ${analysis.letter}</p>
+                <p><strong>Description:</strong> ${analysis.description}</p>
+                <p><strong>Wave Frequency:</strong> ${analysis.frequency} Hz</p>
+                <p><strong>Processing Path:</strong> ${analysis.path}</p>
+            `;
+            
+            visualizeEMWave(analysis);
+        }
+
+        function categorizeQuestion(question) {
+            const lower = question.toLowerCase();
+            
+            if (lower.includes('what is') || lower.includes('whose') || lower.includes('where')) {
+                return {
+                    letter: 'A',
+                    category: 'Location/Ownership',
+                    description: 'Questions about places, ownership, and identification',
+                    frequency: 432.0,
+                    path: 'Spatial processing centers'
+                };
+            } else if (lower.includes('how long') || lower.includes('what time') || lower.includes('when')) {
+                return {
+                    letter: 'B', 
+                    category: 'Time/Duration',
+                    description: 'Questions about temporal relationships',
+                    frequency: 528.0,
+                    path: 'Temporal lobe processing'
+                };
+            } else if (lower.includes('who is') || lower.includes('whose are')) {
+                return {
+                    letter: 'C',
+                    category: 'People/Possession', 
+                    description: 'Questions about people and their belongings',
+                    frequency: 639.0,
+                    path: 'Social cognition networks'
+                };
+            } else {
+                return {
+                    letter: 'Z',
+                    category: 'EM Order/Events',
+                    description: 'Complex electromagnetic phenomena questions',
+                    frequency: 963.0,
+                    path: 'Higher consciousness processing'
+                };
+            }
+        }
+
+        function visualizeEMWave(analysis) {
+            const visualization = `
+                <h3>Wave Form Visualization:</h3>
+                <div style="font-family: monospace; background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px;">
+                    <div>Category: ${analysis.letter} - ${analysis.category}</div>
+                    <div>Frequency: ${analysis.frequency} Hz</div>
+                    <div style="margin: 15px 0;">
+                        Wave Pattern: ∿∿∿∿∿∿∿∿ [${analysis.letter}] ∿∿∿∿∿∿∿∿
+                    </div>
+                    <div>Amplitude: High | Wavelength: ${(300000000/analysis.frequency).toFixed(2)}m</div>
+                </div>
+            `;
+            
+            document.getElementById('waveVisualization').innerHTML = visualization;
+        }
+
+        function reverseProcess() {
+            const message = document.getElementById('reverseMessage').value;
+            const type = document.getElementById('reverseType').value;
+            
+            if (!message) return;
+            
+            let result = '';
+            
+            switch(type) {
+                case 'word_order':
+                    result = message.split(' ').reverse().join(' ');
+                    break;
+                case 'letter_order':
+                    result = message.split('').reverse().join('');
+                    break;
+                case 'brain_processing':
+                    result = reverseMessageForBrain(message);
+                    break;
+                case 'action_potential':
+                    result = message.split(' ').map(word => word.split('').reverse().join('')).join(' ');
+                    break;
+            }
+            
+            document.getElementById('reverseResults').innerHTML = `
+                <h4>Reverse Processing Result:</h4>
+                <p><strong>Original:</strong> ${message}</p>
+                <p><strong>Reversed (${type}):</strong> ${typeof result === 'object' ? result.wordOrder : result}</p>
+                <p><strong>Explanation:</strong> ${getReversalExplanation(type)}</p>
+            `;
+        }
+
+        function getReversalExplanation(type) {
+            const explanations = {
+                'word_order': 'Words reversed to show sentence-level brain processing',
+                'letter_order': 'Letters reversed to show character-level neural encoding', 
+                'brain_processing': 'Shows how brain processes action potentials before words',
+                'action_potential': 'Each word reversed to show motor preparation pattern'
+            };
+            
+            return explanations[type] || 'Processing pattern demonstration';
+        }
+
+        function demonstrateBrainReverse() {
+            const examples = [
+                { original: 'jump', brain: 'pmuj' },
+                { original: 'rise', brain: 'esir' },
+                { original: 'back', brain: 'kcab' },
+                { original: 'jolt', brain: 'tloj' },
+                { original: 'was', brain: 'saw (but different from seeing)' }
+            ];
+            
+            let demo = '<h4>Brain Reverse Processing Examples:</h4>';
+            examples.forEach(ex => {
+                demo += `
+                    <div style="margin: 10px 0; padding: 8px; background: rgba(255,255,255,0.1); border-radius: 5px;">
+                        ${ex.original} → ${ex.brain}
+                    </div>
+                `;
+            });
+            
+            document.getElementById('reverseResults').innerHTML = demo;
+        }
+
+        function simulateRealTime() {
+            realTimeMode = !realTimeMode;
+            const btn = event.target;
+            
+            if (realTimeMode) {
+                btn.textContent = '⏹ Stop Real-Time';
+                btn.style.background = 'linear-gradient(135deg, #e53e3e 0%, #fc8181 100%)';
+                startRealTimeProcessing();
+            } else {
+                btn.textContent = '⚡ Real-Time Mode';
+                btn.style.background = 'linear-gradient(135deg, #2a5298 0%, #1e3c72 100%)';
+            }
+        }
+
+        function startRealTimeProcessing() {
+            if (!realTimeMode) return;
+            
+            const sampleMessages = [
+                "Hello there",
+                "I love music", 
+                "What time is it",
+                "Jump higher",
+                "Beautiful sunset"
+            ];
+            
+            const randomMessage = sampleMessages[Math.floor(Math.random() * sampleMessages.length)];
+            document.getElementById('audioMessage').value = randomMessage;
+            processHearing();
+            
+            setTimeout(startRealTimeProcessing, 3000);
+        }
+
+        function convertToEMWave(text) {
+            // Convert text to 8-letter EM alphabet format
+            const emAlphabet = 'abcdijkz';
+            let result = '';
+            
+            text.toLowerCase().split('').forEach(char => {
+                if (char.match(/[a-z]/)) {
+                    const index = char.charCodeAt(0) - 97;
+                    result += emAlphabet[index % 8];
+                } else if (char === ' ') {
+                    result += ' ';
+                }
+            });
+            
+            return result;
+        }
+
+        // Initialize the system
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Brain Hearing Decoder System initialized');
+            
+            // Populate sound sockets initially
+            const initialSockets = ['a', 'e', 'i', 'o', 'u'];

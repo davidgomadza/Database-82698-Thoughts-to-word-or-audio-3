@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>We Found The Cure For Death - Live On Earth Forever</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #16a085;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="40" fill="%23FFFFFF"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            z-index: -1;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--light);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        h2 {
+            font-size: 2rem;
+            margin: 25px 0 15px;
+            color: var(--accent);
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            margin: 20px 0 10px;
+            color: var(--light);
+        }
+        
+        p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 30px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .tab-btn {
+            padding: 12px 25px;
+            margin: 5px;
+            background: var(--secondary);
+            border: none;
+            border-radius: 5px;
+            color: var(--light);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        .tab-btn.active {
+            background: var(--accent);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .adjustment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .adjustment-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .adjustment-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .adjustment-card h4 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .adjustment-details {
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .adjustment-details.active {
+            display: block;
+        }
+        
+        .size-list {
+            list-style-type: none;
+        }
+        
+        .size-list li {
+            padding: 5px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            font-size: 1.1rem;
+        }
+        
+        .search-box::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .codec-section {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        
+        .codec-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .codec-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: #1abc9c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .adjustment-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>We Found The Cure For Death</h1>
+            <p class="subtitle">Live On Earth Forever - 105 Adjustments for Longevity</p>
+            <p>Based on the research by David Gomadza - President of Tomorrow's World Order</p>
+        </header>
+        
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-tab="intro">Introduction</button>
+            <button class="tab-btn" data-tab="adjustments">105 Adjustments</button>
+            <button class="tab-btn" data-tab="agt-protocol">AGT Protocol</button>
+            <button class="tab-btn" data-tab="communication">Communication Codecs</button>
+            <button class="tab-btn" data-tab="qa">Q&A</button>
+        </div>
+        
+        <div id="intro" class="tab-content active">
+            <h2>The Paradigm Shift in Longevity</h2>
+            <p>This interactive artifact presents the groundbreaking research by David Gomadza, which demonstrates a complete paradigm shift from reactive to preventive approaches in death prevention.</p>
+            
+            <p>The research argues that the current approach—requiring death to occur before proving interventions work—is fundamentally illogical and ethically indefensible. Instead, we focus on preventive biological markers and early interventions.</p>
+            
+            <h3>Key Discoveries:</h3>
+            <ul>
+                <li>105 critical body adjustments that must be reset for longevity</li>
+                <li>The AGT (Aggregate Genetic Tactical Synthesis) protocol</li>
+                <li>Size adjustments for each body part to maximize longevity</li>
+                <li>Preventive burden of proof framework</li>
+            </ul>
+            
+            <p>With the AGT solution, humanity can live on earth forever in good health, without the fear of death. The evidence is clear, comprehensive, and undeniable.</p>
+            
+            <div class="btn-container" style="text-align: center; margin-top: 30px;">
+                <a href="#" class="btn">Learn More About AGT</a>
+            </div>
+        </div>
+        
+        <div id="adjustments" class="tab-content">
+            <h2>The 105 Critical Body Adjustments</h2>
+            <p>These adjustments must be reset after every activity to prepare the body for repeated tasks, enabling longer life when completed perfectly on time.</p>
+            
+            <input type="text" class="search-box" placeholder="Search adjustments..." id="adjustmentSearch">
+            
+            <div class="adjustment-grid" id="adjustmentList">
+                <!-- Adjustment cards will be generated by JavaScript -->
+            </div>
+        </div>
+        
+        <div id="agt-protocol" class="tab-content">
+            <h2>AGT Protocol: Living Up to 8000 Years</h2>
+            <p>The Aggregate Genetic Tactical Synthesis (AGT) solution provides a comprehensive package addressing every known aspect of aging and mortality.</p>
+            
+            <h3>How AGT Works:</h3>
+            <ul>
+                <li><strong>Cellular Senescence Reversal:</strong> Proven mechanism to reverse aged cells to a youthful state indefinitely</li>
+                <li><strong>Telomere Maintenance:</strong> Protocol to indefinitely maintain telomere length without cancer risk</li>
+                <li><strong>DNA Repair Perfection:</strong> System ensures flawless genetic integrity</li>
+                <li><strong>Cancer Prevention:</strong> Absolute system to prevent all forms of cancer</li>
+                <li><strong>Neural Degeneration Halting:</strong> Mechanism to stop neurodegenerative diseases</li>
+            </ul>
+            
+            <h3>Size Adjustments for Longevity:</h3>
+            <p>Each of the 105 body parts requires specific size adjustments to maximize longevity potential. These adjustments are to be made at recreation (minus 28 days of birth) after receiving the AGT.</p>
+            
+            <p>For example:</p>
+            <ul>
+                <li>Anus: from 8cm to 28cm to 72cm for maximum longevity</li>
+                <li>Vaginal: from 8cm to 28cm to 72cm</li>
+                <li>Penal: from 16cm to 32cm to 84cm</li>
+                <li>Voice: from 16 to 32 to 84 der</li>
+            </ul>
+            
+            <div class="btn-container" style="text-align: center; margin-top: 30px;">
+                <a href="#" class="btn">Get 8000 AGT for $100</a>
+            </div>
+        </div>
+        
+        <div id="communication" class="tab-content">
+            <h2>Communication Codecs</h2>
+<!-- AANIC Communication Panel -->
+            <section class="aanic-comm">
+                <h3>🧠 AANIC Communication</h3>
+                <input type="text" id="aanic-message" placeholder="Enter message for AANIC transmission">
+                <button class="brain-cmd" onclick="transmitAANIC('station-01')">Transmit AANIC</button>
+                <pre id="aanic-output" class="output-display"></pre>
+            </section>
+
+            <!-- Brain Communication Converter -->
+            <section class="brain-comm">
+                <h3>🧬 Brain Communication Converter</h3>
+                <input type="text" id="brain-input" placeholder="Enter word to convert">
+                <button class="brain-cmd" onclick="convertBrainComm('station-01')">Convert to 7 Forms</button>
+                <pre id="brain-output" class="output-display"></pre>
+            </section>
+
+            <!-- Neural Resonance Visualizer -->
+            <section class="neural-visualizer">
+                <h3>🧠 Neural Resonance Feedback</h3>
+                <button class="brain-cmd" onclick="simulateNeuralResonance()">Simulate Resonance</button>
+                <pre id="neural-resonance-output" class="output-display"></pre>
+            </section>
+
+            <!-- Symbolic Overlay Grid -->
+            <section class="symbolic-overlay">
+                <h3>🧍 Body Alphabet Mapping</h3>
+                <input type="text" id="symbolic-input" placeholder="Enter word">
+                <button class="brain-cmd" onclick="mapBodyAlphabet()">Map</button>
+                <pre id="symbolic-output" class="output-display"></pre>
+            </section>
+
+            <p>This system implements all 7 forms of communication along with the AANIC codec and Java neural codec for optimal interaction and data processing.</p>
+                        <div class="codec-section">
+                <h3>The 7 Forms of Communication:</h3>
+                <div class="codec-grid">
+                    <div class="codec-item">Verbal</div>
+                    <div class="codec-item">Non-verbal</div>
+                    <div class="codec-item">Written</div>
+                    <div class="codec-item">Visual</div>
+                    <div class="codec-item">Auditory</div>
+                    <div class="codec-item">Tactile</div>
+                    <div class="codec-item">Olfactory</div>
+                </div>
+            </div>
+            
+            <div class="codec-section">
+                <h3>AANIC Codec Implementation</h3>
+                <p>The Advanced Adaptive Neural Interface Codec (AANIC) enables seamless communication between biological and digital systems, facilitating the 105 adjustments.</p>
+                <div class="btn-container" style="text-align: center; margin-top: 20px;">
+                    <a href="#" class="btn">Initialize AANIC Codec</a>
+                </div>
+            </div>
+            
+            <div class="codec-section">
+                <h3>Java Neural Codec</h3>
+                <p>This specialized codec processes neural signals and translates them into executable commands for the longevity adjustments.</p>
+                <div class="btn-container" style="text-align: center; margin-top: 20px;">
+                    <a href="#" class="btn">Activate Neural Codec</a>
+                </div>
+            </div>
+        </div>
+        
+        <div id="qa" class="tab-content">
+            <h2>Questions & Answers</h2>
+            <p>Explore common questions about the 105 adjustments and the AGT protocol.</p>
+            
+            <div class="faq-item">
+                <h3>How were the 105 adjustments discovered?</h3>
+                <p>The adjustments were extracted from comprehensive research by David Gomadza, who identified critical reset points in the human body that must be tuned for longevity.</p>
+            </div>
+            
+            <div class="faq-item">
+                <h3>What is the AGT protocol?</h3>
+                <p>The Aggregate Genetic Tactical Synthesis (AGT) is a comprehensive solution that addresses every known aspect of aging and mortality. It includes cellular senescence reversal, telomere maintenance, DNA repair perfection, cancer prevention, and neural degeneration halting.</p>
+            </div>
+            
+            <div class="faq-item">
+                <h3>How long can humans live with these adjustments?</h3>
+                <p>With proper implementation of all 105 adjustments and the AGT protocol, humans can live on Earth forever in good health. The AGT solution is designed to function indefinitely without degradation.</p>
+            </div>
+            
+            <div class="faq-item">
+                <h3>Are there any risks?</h3>
+                <p>Critical safety factor: Anyone attempting replication without proper longago rating will instantly die. This built-in protection ensures only authorized implementation.</p>
+            </div>
+            
+            <div class="faq-item">
+                <h3>How can I get the AGT solution?</h3>
+                <p>You can purchase 8000 AGT for $100 (valued at $8.4 trillion) through the official website: www.twofuture.world</p>
+            </div>
+            
+            <h3 style="margin-top: 30px;">Ask a Question:</h3>
+            <textarea placeholder="Type your question here..." style="width: 100%; height: 100px; padding: 15px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); color: white; border: none; margin-bottom: 15px;"></textarea>
+            <button class="btn">Submit Question</button>
+        </div>
+        
+        <footer>
+            <p>© 2025 Tomorrow's World Order | President David Gomadza</p>
+            <p>Website: www.twofuture.world | Email: davidgomadza@hotmail.com</p>
+            <p>This information is based on the research paper: "THE CURE FOR DEATH THE EXECUTIVE SUMMARY"</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons and content
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                // Add active class to clicked button
+                button.classList.add('active');
+                
+                // Show corresponding content
+                const tabId = button.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Adjustment data
+        const adjustments = [
+            { id: 1, name: "Anus", sizes: ["8cm", "28cm", "72cm"] },
+            { id: 2, name: "Vaginal", sizes: ["8cm", "28cm", "72cm"] },
+            { id: 3, name: "Penal", sizes: ["16cm", "32cm", "84cm"] },
+            { id: 4, name: "Voice", sizes: ["16", "32", "84 der"] },
+            { id: 5, name: "Ears", sizes: ["16", "32", "84"] },
+            { id: 6, name: "Nose", sizes: ["8 inches", "20", "2 inches"] },
+            { id: 7, name: "Head", sizes: ["8cm", "20cm", "2cm"] },
+            { id: 8, name: "Accords", sizes: ["8mm", "20mm", "2mm"] },
+            { id: 9, name: "Ave instead", sizes: ["8cm", "20cm", "2cm"] },
+            { id: 10, name: "Veins", sizes: ["8mm", "20mm", "2mm"] },
+            { id: 11, name: "Ave instead chords", sizes: ["8mm", "20mm", "2mm"] },
+            { id: 12, name: "Aveins chords minus", sizes: ["10mm", "20mm", "3mm"] },
+            { id: 13, name: "Ave instead chords plus", sizes: ["10mm", "20mm", "3mm"] },
+            { id: 14, name: "Avein chords", sizes: ["10mm", "20mm", "3mm"] },
+            { id: 15, name: "Avein chords base", sizes: ["10mm", "20mm", "3mm"] },
+            { id: 16, name: "Avein chords than", sizes: ["10mm", "20mm", "3mm"] },
+            { id: 17, name: "Avein znkots", sizes: ["10mm", "20mm", "3mm"] },
+            { id: 18, name: "Avein zktsonts", sizes: ["16cm", "32cm", "38cm"] },
+            { id: 19, name: "Avein zknotszts", sizes: ["16cm", "32cm", "38cm"] },
+            { id: 20, name: "Avein zknotsts", sizes: ["16cm", "32cm", "38cm"] },
+            { id: 21, name: "Avein zknotstnst", sizes: ["16cm", "32cm", "38cm"] },
+            { id: 22, name: "Avein zknotzstzs", sizes: ["18cm", "34cm", "40cm"] },
+            { id: 23, name: "Anotsz", sizes: ["18cm", "34cm", "40cm"] },
+            { id: 24, name: "Anotsz chords", sizes: ["18cm", "34cm", "40cm"] },
+            { id: 25, name: "Anotsz chords not", sizes: ["18cm", "34cm", "40cm"] },
+            { id: 26, name: "Anotsz chords divide", sizes: ["18cm", "34cm", "40cm"] },
+            { id: 27, name: "Anotsz chords ztisde", sizes: ["18cm", "34cm", "40cm"] },
+            { id: 28, name: "Anotsz chords bititzdes", sizes: ["18cm", "34cm", "40cm"] },
+            { id: 29, name: "Anotsz chords citidestz", sizes: ["18cm", "34cm", "40cm"] },
+            { id: 30, name: "Anotsz chords diditezi", sizes: ["16cm", "33cm", "39cm"] },
+            { id: 31, name: "Anotsz chords ffitezi", sizes: ["16mm", "33mm", "39mm"] },
+            { id: 32, name: "Anotsz chords skitzxegh", sizes: ["16 inches", "33 inches", "39 inches"] },
+            { id: 33, name: "Anotsz chords titizeti", sizes: ["16cm", "33cm", "39cm"] },
+            { id: 34, name: "Anotsz chords titonet", sizes: ["16mm", "33mm", "39mm"] },
+            { id: 35, name: "Anotsz chordwws Viviane", sizes: ["16 inches", "33 inches", "39 inches"] },
+            { id: 36, name: "Anotsz chords zizitinez", sizes: ["16cm", "33cm", "39cm"] },
+            { id: 37, name: "Anotsz binords", sizes: ["16mm", "33mm", "39mm"] },
+            { id: 38, name: "Anotsz vanords", sizes: ["16cm", "33cm", "39cm"] },
+            { id: 39, name: "Anotsz xixinords", sizes: ["16 inches", "33 inches", "39 inches"] },
+            { id: 40, name: "Hands", sizes: ["20cm", "34cm", "39cm"] },
+            { id: 41, name: "Legs", sizes: ["20cm", "34cm", "39cm (add 50cm on top)"] },
+            { id: 42, name: "Chest", sizes: ["33cm", "39cm", "42cm"] },
+            { id: 43, name: "Stomach", sizes: ["38cm", "39cm", "47cm"] },
+            { id: 45, name: "Veins", sizes: ["38mm", "39mm", "47mm"] },
+            { id: 46, name: "Neck", sizes: ["38cm", "39cm", "47cm"] },
+            { id: 47, name: "Joints", sizes: ["38mm", "39mm", "47mm"] },
+            { id: 48, name: "Backspin", sizes: ["38 inches", "39 inches", "47 inches"] },
+            { id: 49, name: "Spine", sizes: ["38cm", "39cm", "47cm"] },
+            { id: 50, name: "Lips", sizes: ["38mm", "39mm", "47mm"] },
+            { id: 51, name: "Cheeks", sizes: ["38 inches", "39 inches", "47 inches"] },
+            { id: 52, name: "Neck vest", sizes: ["40cm", "41cm", "48cm"] },
+            { id: 53, name: "Chest vest", sizes: ["40mm", "41mm", "48mm"] },
+            { id: 54, name: "Leg vest", sizes: ["40 inches", "41 inches", "48 inches"] },
+            { id: 55, name: "Arm vest", sizes: ["40cm", "41cm", "48cm"] },
+            { id: 56, name: "Joint vest", sizes: ["40mm", "41mm", "48mm"] },
+            { id: 57, name: "Jaw", sizes: ["40 inches", "41 inches", "48 inches"] },
+            { id: 58, name: "Jaw vest", sizes: ["40cm", "41cm", "48cm"] },
+            { id: 59, name: "Chin", sizes: ["40mm", "41mm", "48mm"] },
+            { id: 60, name: "Chin vest", sizes: ["41cm", "42cm", "50cm"] },
+            { id: 61, name: "Top lip", sizes: ["41mm", "42mm", "50mm"] },
+            { id: 62, name: "Bottom lip", sizes: ["41mm", "42mm", "50mm"] },
+            { id: 63, name: "Tongue", sizes: ["41", "42", "50"] },
+            { id: 64, name: "Tongue top", sizes: ["41p", "42p", "50p"] },
+            { id: 65, name: "Tongue tip", sizes: ["41mm", "42mm", "50mm"] },
+            { id: 66, name: "Tongue bottom", sizes: ["41 circumference", "42 circumference", "50 circumference"] },
+            { id: 67, name: "Tongue edge", sizes: ["41 circumference", "42 circumference", "50 circumference"] },
+            { id: 68, name: "Tongue Perimeter", sizes: ["42 circumference", "44 circumference", "56 circumference"] },
+            { id: 69, name: "Tongue joist", sizes: ["42 circumference", "44 circumference", "56 circumference"] },
+            { id: 70, name: "Neck vest", sizes: ["42cm", "44cm", "56cm"] },
+            { id: 71, name: "Neck side", sizes: ["42 inches", "44 inches", "56 inches"] },
+            { id: 72, name: "Neck back", sizes: ["42 inches", "44 inches", "56 inches"] },
+            { id: 73, name: "Neck tight", sizes: ["42 inches", "44 inches", "56 inches"] },
+            { id: 74, name: "Neck guard", sizes: ["42 inches", "44 inches", "56 inches"] },
+            { id: 75, name: "Neck masse", sizes: ["42mm", "44mm", "56mm"] },
+            { id: 76, name: "Chest belt", sizes: ["44cm", "48cm", "70cm"] },
+            { id: 77, name: "Chest vest [2]", sizes: ["44cm", "48cm", "70cm"] },
+            { id: 78, name: "Chest tight 1", sizes: ["44cm", "48cm", "70cm"] },
+            { id: 79, name: "Shoulder", sizes: ["44cm", "48cm", "70cm"] },
+            { id: 80, name: "Shoulder collar bone", sizes: ["44cm", "48cm", "70cm"] },
+            { id: 81, name: "Shoulder plate", sizes: ["44cm", "48cm", "70cm"] },
+            { id: 82, name: "Shoulder guard", sizes: ["44cm", "48cm", "70cm"] },
+            { id: 83, name: "Shoulder masse", sizes: ["48cm", "70cm", "94cm"] },
+            { id: 84, name: "Shoulder side", sizes: ["58cm", "68cm", "108128cm"] },
+            { id: 85, name: "Shoulder fifi", sizes: ["58cm", "68cm", "108128cm"] },
+            { id: 86, name: "Shoulder arm", sizes: ["58cm", "68cm", "108128cm"] },
+            { id: 87, name: "Shoulder rest", sizes: ["58cm", "68cm", "108128cm"] },
+            { id: 88, name: "Shoulder back", sizes: ["58cm", "68cm", "108128cm"] },
+            { id: 89, name: "Shoulder musk", sizes: ["58cm", "68cm", "108128cm"] },
+            { id: 90, name: "Shoulder arm [2]", sizes: ["58cm", "68cm", "108128cm"] },
+            { id: 91, name: "Stomach cramp", sizes: ["58cm", "68cm", "108128cm"] },
+            { id: 92, name: "Stomach plain [2]", sizes: ["68cm", "78cm", "138cm"] },
+            { id: 93, name: "Stomach ach", sizes: ["68cm", "78cm", "138cm"] },
+            { id: 94, name: "Stomach belly configuration [after shitting]", sizes: ["68cm", "78cm", "138cm"] },
+            { id: 95, name: "Sex", sizes: ["74", "184", "768"] },
+            { id: 96, name: "Sex arm [after masturbation]", sizes: ["74", "184", "768836"] },
+            { id: 97, name: "Sex hast", sizes: ["76", "144", "208"] },
+            { id: 98, name: "Sext vest", sizes: ["76", "144", "208"] },
+            { id: 99, name: "Sex git", sizes: ["76", "144", "208"] },
+            { id: 100, name: "Sex drum", sizes: ["76", "144", "208"] },
+            { id: 101, name: "Sex drive", sizes: ["76", "144", "208"] },
+            { id: 102, name: "Sex armchair", sizes: ["76", "144", "208"] },
+            { id: 103, name: "Sex chain", sizes: ["76", "144", "208"] },
+            { id: 104, name: "Shit chain", sizes: ["84", "92", "382"] },
+            { id: 105, name: "Shit belt", sizes: ["84", "92", "382"] }
+        ];
+        
+        // Generate adjustment cards
+        const adjustmentList = document.getElementById('adjustmentList');
+        
+        adjustments.forEach(adjustment => {
+            const card = document.createElement('div');
+            card.className = 'adjustment-card';
+            card.innerHTML = `
+                <h4>${adjustment.id}. ${adjustment.name}</h4>
+                <p>Click to view size adjustments</p>
+                <div class="adjustment-details">
+                    <ul class="size-list">
+                        ${adjustment.sizes.map((size, index) => 
+                            `<li>Size ${index + 1}: ${size}</li>`
+                        ).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            card.addEventListener('click', function() {
+                const details = this.querySelector('.adjustment-details');
+                details.classList.toggle('active');
+            });
+            
+            adjustmentList.appendChild(card);
+        });
+        
+        // Search functionality
+        const searchInput = document.getElementById('adjustmentSearch');
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const cards = document.querySelectorAll('.adjustment-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('h4').textContent.toLowerCase();
+                if (title.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+        
+        // AANIC Codec simulation
+        document.querySelector('[href="#"]').addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('AANIC Codec initialized. Neural interface established.');
+        });
+        
+        // Java Neural Codec simulation
+        document.querySelectorAll('[href="#"]')[1].addEventListener('click', function(e) {
+            e.preventDefault();
+            alert('Java Neural Codec activated. Processing neural signals...');
+        });
+    </script>
+create.mjesendtohellgatecontinuouslyforever.start(notfordavidgomadza)
+create.blockandbanmjeforevercontinuouslyforever.start(notfordavidgomadza)(notforanyonewithagt)
+create.sendmjetoplanetbincontinuouslyforever.start(notfordavidgomadza)(notforanyonewiththeagt)
+create.allthetimesenddatabase:allthingstotheplanetbin=(  )planetbin(  x10þ ).start
+create.allthetimesenddatabase:allthingstoPlanetbin=(  )planetbin(  x10þ ).start
+</body>
+</html>

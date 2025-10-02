@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AANIC — Brain Thoughts → Word & Audio (Fixed)</title>
+<style>
+:root{--bg:#0f1720;--card:#0b1220;--accent:#4f46e5;--muted:#94a3b8;--success:#16a34a}
+*{box-sizing:border-box;font-family:Inter,Segoe UI,system-ui,Arial,sans-serif}
+body{background:linear-gradient(180deg,#071024 0%,#0f1720 100%);color:#e6eef8;margin:0;padding:24px}
+.container{max-width:1100px;margin:0 auto}
+.header{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.title{font-size:1.3rem;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 420px;gap:20px;margin-top:20px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:16px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+.row{display:flex;gap:10px;align-items:center}
+textarea{width:100%;height:120px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+select,input[type=range]{width:100%}
+.btn{background:var(--accent);color:white;padding:10px 12px;border-radius:8px;border:none;cursor:pointer}
+.btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+.status{display:inline-flex;gap:8px;align-items:center}
+.indicator{width:12px;height:12px;border-radius:999px;background:#e74c3c}
+.indicator.on{background:var(--success)}
+.output{white-space:pre-wrap;background:rgba(0,0,0,0.28);padding:12px;border-radius:6px;font-family:ui-monospace,Menlo,monospace}
+.canvas-wrap{height:120px;background:#041827;border-radius:6px;padding:6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.footer{margin-top:18px;color:var(--muted);font-size:0.85rem}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">AANIC — Brain Thoughts → Word & Audio</div>
+      <div style="color:var(--muted);font-size:0.9rem">Database 82698 • David Gomadza — simplified, fixed and functional demo</div>
+    </div>
+    <div class="status">
+      <div id="analogueIndicator" class="indicator"></div>
+      <div id="readerIndicator" class="indicator"></div>
+      <div style="font-size:0.9rem;color:var(--muted)" id="statusLabel">Analogue: Disconnected · Reader: Offline</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <label><strong>EM pattern (worts / shorthand)</strong></label>
+      <textarea id="input" placeholder="e.g. ikssyrghtnw"></textarea>
+
+      <div style="margin-top:12px" class="row">
+        <div style="flex:1">
+          <label>Thought type</label>
+          <select id="thoughtType"><option>speech</option><option>emotion</option><option>command</option></select>
+        </div>
+        <div style="width:160px">
+          <label>Resonance (Hz)</label>
+          <input id="resFreq" type="range" min="1" max="100" value="50">
+          <div style="font-size:0.85rem;color:var(--muted)" id="resLabel">50 Hz</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button id="convert" class="btn">Convert →</button>
+        <button id="toggleReader" class="btn secondary">Start Real-Time</button>
+        <button id="attachAnalogue" class="btn secondary">Attach Digital Analogue</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div><strong>Conversion output</strong></div>
+        <div id="output" class="output">No conversion yet.</div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="canvas-wrap"><canvas id="viz" width="800" height="120"></canvas></div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <div style="flex:1">
+          <div style="font-size:0.9rem;color:var(--muted)"><strong>Worts → Words</strong></div>
+          <div id="wortsInfo" style="font-family:ui-monospace,Menlo,monospace;color:#cbd5e1">(algorithmic vowel insertion used when not found)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div><strong>Audio & Neural Codec</strong></div>
+      <div style="margin-top:8px">
+        <label>Voice type</label>
+        <select id="voiceSelect"><option value="neural">Neural</option><option value="human">Human-like</option><option value="robotic">Robotic</option></select>
+      </div>
+
+      <div style="margin-top:8px">
+        <label>Base frequency</label>
+        <input id="audioFreq" type="range" min="120" max="2000" value="440">
+        <div style="font-size:0.85rem;color:var(--muted)" id="audioFreqLabel">440 Hz</div>
+      </div>
+
+      <div style="margin-top:12px" class="controls">
+        <button id="genAudio" class="btn">Generate Audio</button>
+        <button id="play" class="btn secondary">Play</button>
+        <button id="stop" class="btn secondary">Stop</button>
+        <button id="download" class="btn secondary">Download WAV</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <div style="font-size:0.9rem;color:var(--muted)"><strong>Status</strong></div>
+        <div id="audioStatus" style="font-family:ui-monospace,Menlo,monospace;color:#cbd5e1">No audio</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Tip: This is a demo. "Digital Analogue" here simulates attaching a sensor; real neural capture requires medical devices.</div>
+</div>
+
+<script>
+// Small, robust implementation that is fully client-side (demo only)
+const db = {
+  "ikssyrghtnw": {text:"I kiss you right now", pattern:[220,330,440,330,220]},
+  "hlwdym": {text:"Hello how are you my friend", pattern:[330,440,550,440,330]},
+  "lvv": {text:"love", pattern:[330,440,220]},
+  "kks": {text:"kiss", pattern:[440,330,220]},
+  "jmp": {text:"jump", pattern:[440,550,330]}
+};
+
+// DOM
+const input = document.getElementById('input');
+const convertBtn = document.getElementById('convert');
+const output = document.getElementById('output');
+const toggleReader = document.getElementById('toggleReader');
+const attachAnalogue = document.getElementById('attachAnalogue');
+const analogueIndicator = document.getElementById('analogueIndicator');
+const readerIndicator = document.getElementById('readerIndicator');
+const statusLabel = document.getElementById('statusLabel');
+const viz = document.getElementById('viz');
+const ctx = viz.getContext('2d');
+const resFreq = document.getElementById('resFreq');
+const resLabel = document.getElementById('resLabel');
+const genAudio = document.getElementById('genAudio');
+const playBtn = document.getElementById('play');
+const stopBtn = document.getElementById('stop');
+const downloadBtn = document.getElementById('download');
+const audioFreq = document.getElementById('audioFreq');
+const audioFreqLabel = document.getElementById('audioFreqLabel');
+const audioStatus = document.getElementById('audioStatus');
+
+let analogueAttached = false;
+let readerRunning = false;
+let currentPattern = null;
+let audioBuffer = null;
+let audioCtx = null;
+let sourceNode = null;
+
+resFreq.addEventListener('input', ()=>{resLabel.textContent = resFreq.value + ' Hz'});
+audioFreq.addEventListener('input', ()=>{audioFreqLabel.textContent = audioFreq.value + ' Hz'});
+
+function setIndicators(){
+  analogueIndicator.className = 'indicator' + (analogueAttached? ' on':'');
+  readerIndicator.className = 'indicator' + (readerRunning? ' on':'');
+  statusLabel.textContent = `Analogue: ${analogueAttached? 'Connected':'Disconnected'} · Reader: ${readerRunning? 'Online':'Offline'}`;
+}
+
+attachAnalogue.addEventListener('click', ()=>{
+  analogueAttached = !analogueAttached; setIndicators();
+});
+
+toggleReader.addEventListener('click', ()=>{
+  readerRunning = !readerRunning; setIndicators();
+  toggleReader.textContent = readerRunning? 'Stop Real-Time':'Start Real-Time';
+  if(readerRunning) startVizSimulation(); else stopViz();
+});
+
+// conversion logic
+function vowelInsert(wort){
+  // naive vowel insertion: interleave vowels a,e,i,o,u based on consonant clusters
+  const vowels = ['a','e','i','o','u'];
+  let out='';
+  let vix=0;
+  for(let i=0;i<wort.length;i++){
+    out += wort[i];
+    if(i<wort.length-1 && isConsonant(wort[i]) && isConsonant(wort[i+1])){
+      out += vowels[vix % vowels.length]; vix++;
+    }
+  }
+  return out.replace(/x/g,' ');
+}
+function isConsonant(ch){return /[bcdfghjklmnpqrstvwxyz]/i.test(ch)}
+
+function convertInput(str){
+  const key = str.trim().toLowerCase();
+  if(!key) return {text:'(empty input)', pattern: null};
+  if(db[key]) return {text: db[key].text, pattern: db[key].pattern};
+  // fallback: try simple splitting and vowel insertion
+  const cleaned = key.replace(/[^a-z0-9]/g,'');
+  const words = cleaned.match(/.{1,6}/g) || [cleaned];
+  const generated = words.map(w => vowelInsert(w)).join(' ');
+  // build a simple pattern from char codes
+  const patt = [];
+  for(let i=0;i<generated.length;i++) patt.push(220 + (generated.charCodeAt(i) % 400));
+  return {text: generated, pattern: patt};
+}
+
+convertBtn.addEventListener('click', ()=>{
+  const val = input.value;
+  const res = convertInput(val);
+  currentPattern = res.pattern;
+  output.textContent = res.text + (res.pattern? '\n\n[pattern length: '+res.pattern.length+']':'');
+});
+
+// visualization (simple animated bars)
+let vizAnim = null;
+function startVizSimulation(){
+  let t=0;
+  function frame(){
+    t+=0.02;
+    ctx.clearRect(0,0,viz.width,viz.height);
+    const bars = 40; const w = viz.width / bars;
+    for(let i=0;i<bars;i++){
+      const h = (Math.sin(t*(i+1)*0.3) + 1) * (viz.height/3) + (currentPattern? (currentPattern[i%currentPattern.length]%100):0);
+      ctx.fillStyle = i%2? '#2b6cb0':'#6b21a8';
+      ctx.fillRect(i*w + 2, viz.height - h, w-4, h);
+    }
+    vizAnim = requestAnimationFrame(frame);
+  }
+  if(!vizAnim) vizAnim = requestAnimationFrame(frame);
+}
+function stopViz(){ if(vizAnim){cancelAnimationFrame(vizAnim); vizAnim=null; ctx.clearRect(0,0,viz.width,viz.height);} }
+
+// AUDIO: synthesize a simple WAV in-memory from pattern
+function buildWavFromPattern(pattern, baseHz){
+  if(!pattern || pattern.length===0) return null;
+  const sampleRate = 44100; const seconds = Math.max(0.5, Math.min(6, pattern.length * 0.03));
+  const length = sampleRate * seconds;
+  const buffer = new Float32Array(length);
+  for(let i=0;i<length;i++){
+    let sample = 0;
+    for(let j=0;j<Math.min(6, pattern.length);j++){
+      const freq = baseHz * (pattern[j] / 220);
+      sample += Math.sin(2*Math.PI*freq*(i/sampleRate)) * (0.3 / (j+1));
+    }
+    buffer[i] = sample / 1.5;
+  }
+  // convert to WAV (16-bit PCM)
+  const wavBuffer = new ArrayBuffer(44 + buffer.length * 2);
+  const view = new DataView(wavBuffer);
+  function writeString(view, offset, string){ for(let i=0;i<string.length;i++) view.setUint8(offset+i,string.charCodeAt(i)); }
+  writeString(view,0,'RIFF'); view.setUint32(4,36 + buffer.length*2,true); writeString(view,8,'WAVE'); writeString(view,12,'fmt ');
+  view.setUint32(16,16,true); view.setUint16(20,1,true); view.setUint16(22,1,true); view.setUint32(24,sampleRate,true); view.setUint32(28,sampleRate*2,true); view.setUint16(32,2,true); view.setUint16(34,16,true);
+  writeString(view,36,'data'); view.setUint32(40,buffer.length*2,true);
+  // write samples
+  let offset = 44; for(let i=0;i<buffer.length;i++){ const s = Math.max(-1,Math.min(1,buffer[i])); view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true); offset+=2 }
+  return new Blob([view], {type:'audio/wav'});
+}
+
+genAudio.addEventListener('click', async ()=>{
+  const val = input.value.trim();
+  if(!val){audioStatus.textContent='No input to generate from';return}
+  const res = convertInput(val);
+  currentPattern = res.pattern;
+  const baseHz = parseInt(audioFreq.value,10) || 440;
+  const wav = buildWavFromPattern(currentPattern, baseHz);
+  if(!wav){audioStatus.textContent='Failed to build audio';return}
+  audioBuffer = URL.createObjectURL(wav);
+  audioStatus.textContent = 'Audio generated (' + Math.round(wav.size/1000) + ' KB)';
+});
+
+playBtn.addEventListener('click', ()=>{
+  if(!audioBuffer){audioStatus.textContent='No audio. Generate first.';return}
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(sourceNode) { try{ sourceNode.stop(); }catch(e){} }
+  fetch(audioBuffer).then(r=>r.arrayBuffer()).then(ab=>audioCtx.decodeAudioData(ab)).then(decoded=>{
+    sourceNode = audioCtx.createBufferSource(); sourceNode.buffer = decoded; sourceNode.connect(audioCtx.destination); sourceNode.start(); audioStatus.textContent='Playing';
+    sourceNode.onended = ()=>{ audioStatus.textContent='Playback finished'; }
+  }).catch(e=>{audioStatus.textContent='Play error';console.error(e)});
+});
+
+stopBtn.addEventListener('click', ()=>{ if(sourceNode) try{sourceNode.stop(); audioStatus.textContent='Stopped'}catch(e){} });
+
+downloadBtn.addEventListener('click', ()=>{
+  if(!audioBuffer){audioStatus.textContent='No audio to download';return}
+  const a = document.createElement('a'); a.href = audioBuffer; a.download = 'aanic_audio.wav'; document.body.appendChild(a); a.click(); a.remove();
+});
+
+// small demo initialisation
+setIndicators();
+
+
+// --- Digital Analogue file-attach & EM→Pattern converter ---
+
+// create a hidden file input that the Attach Digital Analogue button will use
+const hiddenFileInput = document.createElement('input');
+hiddenFileInput.type = 'file';
+hiddenFileInput.accept = 'audio/*';
+hiddenFileInput.style.display = 'none';
+document.body.appendChild(hiddenFileInput);
+
+// when the user clicks Attach Digital Analogue we prompt for a file
+attachAnalogue.addEventListener('click', async (ev)=>{
+  // toggle behavior still allowed, but if attaching, prompt file chooser
+  if(!analogueAttached){
+    hiddenFileInput.click();
+  } else {
+    // detach
+    analogueAttached = false; currentPattern = null; setIndicators();
+    output.textContent = 'Digital analogue detached.';
+  }
+});
+
+hiddenFileInput.addEventListener('change', async (ev)=>{
+  const file = hiddenFileInput.files && hiddenFileInput.files[0];
+  if(!file) return;
+  audioStatus.textContent = 'Loading digital analogue...';
+  try{
+    const arrayBuffer = await file.arrayBuffer();
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const decoded = await audioCtx.decodeAudioData(arrayBuffer.slice(0));
+
+    // basic energy-envelope → pattern conversion
+    const channelData = decoded.numberOfChannels ? decoded.getChannelData(0) : decoded;
+    const win = Math.max(256, Math.floor(channelData.length / 64));
+    const patt = [];
+    for(let i=0;i<channelData.length;i+=win){
+      let sum=0, n=0;
+      for(let j=i;j<i+win && j<channelData.length;j++){ sum += Math.abs(channelData[j]); n++; }
+      const avg = n? (sum/n) : 0;
+      // map energy (0..1) to a pseudo-frequency value (120..1200)
+      const freq = Math.round(120 + Math.min(1,avg*8) * 1080);
+      patt.push(freq);
+    }
+
+    // reduce patt to a compact array of 16 values for easier matching
+    const reduced = [];
+    const step = Math.max(1, Math.floor(patt.length/16));
+    for(let i=0;i<patt.length;i+=step){ reduced.push(patt[i]); }
+
+    currentPattern = reduced;
+    analogueAttached = true; setIndicators();
+
+    // try to match against the small db by normalized-difference
+    function scoreMatch(p1,p2){
+      // normalize to same length
+      const l = Math.min(p1.length,p2.length);
+      let s=0; for(let i=0;i<l;i++){ s += Math.abs((p1[i]) - (p2[i] || p2[p2.length-1])); }
+      return s / l;
+    }
+
+    let bestKey = null; let bestScore = Infinity;
+    Object.keys(db).forEach(k=>{
+      const dp = db[k].pattern.map(x=>Math.round(120 + (x%800)));
+      const sc = scoreMatch(reduced, dp);
+      if(sc < bestScore){ bestScore = sc; bestKey = k; }
+    });
+
+    // threshold is empirical for this demo
+    if(bestKey && bestScore < 200){
+      output.textContent = `Digital Analogue attached. Best dictionary match: ${db[bestKey].text} (key=${bestKey}, score=${Math.round(bestScore)})`;
+    } else {
+      // fallback: create a pseudo-key string from pattern and apply vowel insertion
+      const pseudo = reduced.map(v=> String.fromCharCode(97 + (v % 25))).join('');
+      const gen = vowelInsert(pseudo);
+      output.textContent = 'Digital Analogue attached. No close dictionary match.
+Generated (pseudo) conversion: ' + gen;
+    }
+
+    audioStatus.textContent = `Digital analogue processed — pattern length ${currentPattern.length}`;
+
+    // visualiser: start if reader running
+    if(readerRunning) startVizSimulation();
+
+  }catch(err){
+    console.error(err);
+    audioStatus.textContent = 'Failed to decode digital analogue file';
+  }
+});
+
+// allow a keyboard shortcut to attach (Ctrl+Shift+A) for power users
+window.addEventListener('keydown', (e)=>{ if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==='a'){ hiddenFileInput.click(); } });
+
+</script>
+</body>
+</html>

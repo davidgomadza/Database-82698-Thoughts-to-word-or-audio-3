@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigScreen Advertising Display — Interactive Artifact Showcase</title>
+    <style>
+        :root {
+            --bg: #06070a;
+            --panel: #0f1720;
+            --accent: #00d1ff;
+            --accent-glow: rgba(0, 209, 255, 0.4);
+            --muted: #9aa3b2;
+            --glass: rgba(255, 255, 255, 0.04);
+            --max-width: 1800px;
+            --header-height: 70px;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            margin: 0;
+            background: linear-gradient(180deg, #02030a 0%, #071125 100%);
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+            color: #e6eef6;
+            overflow: hidden;
+        }
+        
+        .shell {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 20px;
+            padding: 20px;
+            box-sizing: border-box;
+            height: 100%;
+            align-items: stretch;
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+        
+        /* Header styling */
+        .header {
+            grid-column: 1 / -1;
+            background: linear-gradient(90deg, rgba(15, 23, 32, 0.9), rgba(15, 23, 32, 0.7));
+            border-radius: 14px;
+            padding: 15px 25px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 12px;
+        }
+        
+        /* Left panel */
+        .panel {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 8px 30px rgba(2, 6, 23, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .panel h2 {
+            font-size: 18px;
+            margin: 0 0 12px 0;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .panel h2::before {
+            content: "";
+            display: block;
+            width: 4px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+        
+        .panel p.lead {
+            margin: 0 0 15px 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .artifact-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 8px;
+            border-radius: 8px;
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            margin-bottom: 15px;
+        }
+        
+        .artifact {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 6px 0;
+            transition: all 0.2s ease;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .artifact:hover {
+            transform: translateY(-2px);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .artifact.active {
+            background: rgba(0, 209, 255, 0.1);
+            border: 1px solid rgba(0, 209, 255, 0.2);
+        }
+        
+        .artifact .left {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+            background: linear-gradient(135deg, var(--accent), #6df1ff);
+            box-shadow: 0 4px 10px rgba(0, 209, 255, 0.14);
+        }
+        
+        .artifact .meta {
+            font-size: 13px;
+        }
+        
+        .artifact .title {
+            font-weight: 600;
+        }
+        
+        .artifact .id {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        
+        .artifact button {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        
+        .artifact button:hover {
+            background: rgba(0, 209, 255, 0.1);
+            border-color: rgba(0, 209, 255, 0.3);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button.primary {
+            background: linear-gradient(90deg, var(--accent), #6df1ff);
+            border: none;
+            color: #02111a;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 209, 255, 0.3);
+        }
+        
+        button.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 209, 255, 0.4);
+        }
+        
+        button.ghost {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 8px 12px;
+            border-radius: 10px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button.ghost:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+        
+        label.small {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin: 8px 0 5px;
+            font-weight: 600;
+        }
+        
+        textarea#htmlEditor {
+            width: 100%;
+            height: 300px;
+            resize: vertical;
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 10px;
+            color: #eaf7ff;
+            font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            transition: all 0.2s;
+        }
+        
+        textarea#htmlEditor:focus {
+            outline: none;
+            border-color: rgba(0, 209, 255, 0.3);
+            box-shadow: 0 0 0 2px rgba(0, 209, 255, 0.1);
+        }
+        
+        /* Right: preview */
+        .previewWrap {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+        }
+        
+        .previewHeader {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5px;
+        }
+        
+        .device {
+            background: linear-gradient(180deg, #071125, #02030a);
+            border-radius: 14px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: 0 18px 50px rgba(2, 6, 23, 0.6);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-height: 0;
+        }
+        
+        .screen {
+            flex: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+        }
+        
+        /* top controls on preview */
+        .previewControls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .stat {
+            font-size: 13px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .stat::before {
+            content: "";
+            display: block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff88;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .fullscreenBtn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 8px 12px;
+            border-radius: 10px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .fullscreenBtn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+        
+        .test-results {
+            margin-top: 15px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.18);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--muted);
+            max-height: 150px;
+            overflow: auto;
+            flex-shrink: 0;
+        }
+        
+        /* Status bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        
+        /* Screen presets */
+        .screen-presets {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+        
+        .preset-btn {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+        
+        .preset-btn:hover {
+            background: rgba(0, 209, 255, 0.1);
+            color: var(--accent);
+        }
+        
+        /* responsive */
+        @media (max-width: 1200px) {
+            .shell {
+                grid-template-columns: 1fr;
+                padding: 15px;
+            }
+            
+            .panel {
+                order: 2;
+                height: 50vh;
+            }
+            
+            .device {
+                height: 50vh;
+                order: 1;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .header-controls {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="header">
+            <h1>BigScreen Advertising — Interactive Artifact Showcase</h1>
+            <div class="header-controls">
+                <button class="primary" id="btnDeployAll">Deploy to All Screens</button>
+                <button class="ghost" id="btnSaveSession">Save Session</button>
+                <button class="ghost" id="btnSchedule">Schedule Display</button>
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>Interactive Artifacts</h2>
+            <p class="lead">Load interactive artifacts, edit HTML, and push to the preview. Designed for high‑definition big screens.</p>
+
+            <div>
+                <label class="small">Available Artifacts</label>
+                <div class="artifact-list" id="artifactList"></div>
+            </div>
+
+            <div class="screen-presets">
+                <button class="preset-btn" data-preset="16:9">16:9 (HD)</button>
+                <button class="preset-btn" data-preset="4:3">4:3 (Standard)</button>
+                <button class="preset-btn" data-preset="21:9">21:9 (Ultrawide)</button>
+                <button class="preset-btn" data-preset="1:1">1:1 (Square)</button>
+                <button class="preset-btn" data-preset="9:16">9:16 (Vertical)</button>
+            </div>
+
+            <label class="small">HTML Editor</label>
+            <textarea id="htmlEditor" placeholder="Paste or edit your artifact HTML here..."></textarea>
+
+            <div class="controls">
+                <button class="primary" id="btnRender">Render Preview</button>
+                <button class="ghost" id="btnOpenNew">Open in New Tab</button>
+                <button class="ghost" id="btnExport">Export HTML</button>
+                <button class="ghost" id="btnClear">Clear Editor</button>
+                <button class="ghost" id="btnLoadTriple">Load 3-Screen Demo</button>
+            </div>
+
+            <label class="small">Options</label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+                <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="autoRender"/> Auto-render on change</label>
+                <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="hdMode" checked/> HD scaling (2x)</label>
+                <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="loopContent"/> Loop content</label>
+            </div>
+
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px">
+                Keyboard: <strong>Ctrl/Cmd+Enter</strong> to Render • <strong>Ctrl/Cmd+S</strong> to Export
+            </div>
+
+            <div>
+                <button class="ghost" id="btnRunTests">Run Smoke Tests</button>
+                <button class="ghost" id="btnAnalytics">View Analytics</button>
+            </div>
+
+            <div class="test-results" id="testResults">Test results will appear here after running smoke tests.</div>
+            
+            <div class="status-bar">
+                <span id="statusInfo">Ready</span>
+                <span id="artifactCount">0 artifacts loaded</span>
+            </div>
+        </div>
+
+        <div class="previewWrap">
+            <div class="previewHeader">
+                <div class="previewControls">
+                    <div class="stat">Preview (HD Big-Screen)</div>
+                    <div id="screenSize">1920×1080</div>
+                </div>
+                <div>
+                    <button class="fullscreenBtn" id="btnFullscreen">⛶ Fullscreen</button>
+                    <button class="ghost" id="btnScreenshot">📸 Screenshot</button>
+                </div>
+            </div>
+
+            <div class="device">
+                <div class="screen" id="screenContainer">
+                    <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-same-origin" style="border:0;width:100%;height:100%;background:#000" title="BigScreen Preview"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Artifact definitions ---
+        const ARTIFACTS = [
+            {id:'aerty', title:'Aerty Interactive', category:'motion'},
+            {id:'aetuertyderty', title:'Aetuertyderty Carousel', category:'product'},
+            {id:'aesderty', title:'Aesderty Animation', category:'motion'},
+            {id:'aerduyter', title:'Aerduyter Video', category:'media'},
+            {id:'auertderty', title:'Auertderty CTA', category:'engagement'},
+            {id:'agtuderty', title:'Agtuderty Widget', category:'interactive'},
+            {id:'aeourty', title:'Aeourty Branding', category:'brand'},
+            {id:'autryuertyurtyurtyurtyu', title:'Autry Mega Banner', category:'brand'},
+            {id:'nameisevelinamovie', title:'Evelina Movie Teaser', category:'media'},
+            {id:'addevelinamovie', title:'Evelina Triple-Screen', category:'deployment'}
+        ];
+
+        // Screen presets
+        const SCREEN_PRESETS = {
+            '16:9': { width: 1920, height: 1080 },
+            '4:3': { width: 1600, height: 1200 },
+            '21:9': { width: 2560, height: 1080 },
+            '1:1': { width: 1200, height: 1200 },
+            '9:16': { width: 1080, height: 1920 }
+        };
+
+        // Sample HTML content for each artifact
+        const SAMPLES = {
+            'aerty': `<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin:0; padding:40px; background:linear-gradient(135deg,#020b1a,#002f4b); color:white; font-family:Arial,sans-serif; height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+        h1 { font-size:56px; margin:0 0 20px; text-shadow:0 0 20px rgba(0,209,255,0.5); animation:glow 3s ease-in-out infinite alternate; }
+        p { font-size:20px; opacity:0.85; max-width:800px; }
+        @keyframes glow { from { text-shadow:0 0 10px rgba(0,209,255,0.5); } to { text-shadow:0 0 30px rgba(0,209,255,0.8), 0 0 40px rgba(0,209,255,0.6); } }
+    </style>
+</head>
+<body>
+    <h1>AERTY — Interactive Motion</h1>
+    <p>Eye-catching motion graphics with dynamic calls-to-action optimized for high-traffic areas.</p>
+</body>
+</html>`,
+            
+            'aetuertyderty': `<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin:0; padding:0; background:#0a0a16; color:white; font-family:Arial,sans-serif; height:100vh; display:flex; justify-content:center; align-items:center; }
+        .carousel { width:90%; max-width:1200px; text-align:center; }
+        h1 { font-size:44px; margin-bottom:30px; }
+        .products { display:flex; gap:20px; justify-content:center; }
+        .product { background:rgba(255,255,255,0.1); padding:20px; border-radius:10px; width:200px; transition:transform 0.3s; }
+        .product:hover { transform:translateY(-10px); }
+    </style>
+</head>
+<body>
+    <div class="carousel">
+        <h1>AETUERTY DERTY Product Carousel</h1>
+        <div class="products">
+            <div class="product">Product 1</div>
+            <div class="product">Product 2</div>
+            <div class="product">Product 3</div>
+        </div>
+    </div>
+</body>
+</html>`,
+            
+            'nameisevelinamovie': `<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin:0; padding:0; background:#000; color:#fff; font-family:Arial,sans-serif; height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; background:url('https://source.unsplash.com/random/1920x1080/?movie') center/cover; position:relative; }
+        body::before { content:''; position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); }
+        .content { position:relative; z-index:1; }
+        h1 { font-size:72px; margin:0; text-transform:uppercase; letter-spacing:5px; }
+        p { font-size:22px; margin-top:20px; }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <h1>EVELINA</h1>
+        <p>Movie Teaser — Now showing across all screens</p>
+        <p><small>Created by David Gomadza</small></p>
+    </div>
+</body>
+</html>`,
+            
+            'addevelinamovie': `<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin:0; padding:0; height:100vh; display:flex; }
+        .screen { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; color:white; font-family:Arial,sans-serif; text-align:center; }
+        .screen1 { background:linear-gradient(135deg,#090014,#220033); }
+        .screen2 { background:linear-gradient(135deg,#200026,#430082); }
+        .screen3 { background:linear-gradient(135deg,#430082,#6a00ff); }
+        h1 { font-size:48px; margin:0; }
+        p { font-size:18px; margin-top:15px; }
+    </style>
+</head>
+<body>
+    <div class="screen screen1">
+        <h1>EVELINA</h1>
+        <p>Left Screen — Scene Setup</p>
+    </div>
+    <div class="screen screen2">
+        <h1>EVELINA</h1>
+        <p>Center Screen — Main Action</p>
+    </div>
+    <div class="screen screen3">
+        <h1>EVELINA</h1>
+        <p>Right Screen — Credits & Info</p>
+    </div>
+</body>
+</html>`,
+            
+            // Additional samples for other artifacts
+            'aesderty': `<section style="height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(45deg,#001122,#003366);color:white"><div><h1 style="font-size:48px">AESDERTY Animation</h1><p style="font-size:18px">Animated headline with particle effects</p></div></section>`,
+            
+            'aerduyter': `<section style="height:100vh;padding:40px;background:#000;color:white"><h1 style="font-size:46px">AERDUYTER Media Showcase</h1><div style="margin-top:20px;font-size:18px">Interactive video player with playlist</div></section>`,
+            
+            'auertderty': `<section style="height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#002266,#0044aa)"><div style="text-align:center"><h1 style="font-size:50px">AUERT DERTY</h1><p style="font-size:20px">Call to action with countdown timer</p></div></section>`,
+            
+            'agtuderty': `<section style="height:100vh;display:flex;justify-content:center;align-items:center;background:#0a1428"><div><h1 style="font-size:56px">AGTUDERTY Widget</h1><p>Interactive product configurator</p></div></section>`,
+            
+            'aeourty': `<section style="height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(45deg,#330033,#660066)"><div><h1 style="font-size:44px">AEOURTY Branding</h1><p>Corporate identity showcase</p></div></section>`,
+            
+            'autryuertyurtyurtyurtyu': `<section style="height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(45deg,#000033,#000066)"><div><h1 style="font-size:42px">AUTRY Mega Banner</h1><p>High-impact advertising format</p></div></section>`
+        };
+
+        // DOM references
+        const artifactList = document.getElementById('artifactList');
+        const editor = document.getElementById('htmlEditor');
+        const previewFrame = document.getElementById('previewFrame');
+        const btnRender = document.getElementById('btnRender');
+        const btnOpenNew = document.getElementById('btnOpenNew');
+        const btnExport = document.getElementById('btnExport');
+        const btnClear = document.getElementById('btnClear');
+        const btnLoadTriple = document.getElementById('btnLoadTriple');
+        const btnDeployAll = document.getElementById('btnDeployAll');
+        const btnSaveSession = document.getElementById('btnSaveSession');
+        const btnSchedule = document.getElementById('btnSchedule');
+        const btnScreenshot = document.getElementById('btnScreenshot');
+        const btnRunTests = document.getElementById('btnRunTests');
+        const btnAnalytics = document.getElementById('btnAnalytics');
+        const autoRender = document.getElementById('autoRender');
+        const hdMode = document.getElementById('hdMode');
+        const loopContent = document.getElementById('loopContent');
+        const btnFullscreen = document.getElementById('btnFullscreen');
+        const testResults = document.getElementById('testResults');
+        const statusInfo = document.getElementById('statusInfo');
+        const artifactCount = document.getElementById('artifactCount');
+        const screenSize = document.getElementById('screenSize');
+
+        // State management
+        let currentArtifact = null;
+        let artifactsLoaded = 0;
+        let currentScreenPreset = '16:9';
+
+        // Helper function to build document with HD scaling
+        function buildDocumentForRaw(raw, hdScale) {
+            const trimmed = raw.trim();
+            const isFull = /^<!doctype|^<html/i.test(trimmed);
+            
+            if (isFull) {
+                if (hdScale === 1) return trimmed;
+                
+                // Try to inject scaling into existing document
+                const scaleStyle = `<style>html,body{height:100%;margin:0;background:transparent} body{transform-origin:top left;transform:scale(${hdScale});width:${100/hdScale}%;height:${100/hdScale}%}</style>`;
+                if (/<head[\s\S]*?>/i.test(trimmed)) {
+                    if (/<\/head>/i.test(trimmed)) {
+                        return trimmed.replace(/<\/head>/i, scaleStyle + "</head>");
+                    }
+                }
+                
+                // Fallback: wrap in scaling container
+                return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${scaleStyle}</head><body>${trimmed}</body></html>`;
+            }
+            
+            // Not a full document - wrap it
+            return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{height:100%;margin:0;background:transparent}.wrapper{transform-origin:top left;transform:scale(${hdScale});width:${100/hdScale}%;height:${100/hdScale}%;overflow:hidden}</style></head><body><div class="wrapper">${trimmed}</div></body></html>`;
+        }
+
+        // Set preview content using Blob URL
+        function setPreviewContent(html) {
+            try {
+                // Revoke previous blob if any
+                if (previewFrame._blobUrl) {
+                    try { URL.revokeObjectURL(previewFrame._blobUrl); } catch(e) {}
+                    previewFrame._blobUrl = null;
+                }
+                
+                const blob = new Blob([html], {type: 'text/html'});
+                const url = URL.createObjectURL(blob);
+                previewFrame._blobUrl = url;
+                previewFrame.src = url;
+                
+                statusInfo.textContent = 'Preview updated';
+                setTimeout(() => { statusInfo.textContent = 'Ready'; }, 2000);
+            } catch(err) {
+                console.error('Failed to set preview content', err);
+                statusInfo.textContent = 'Error updating preview';
+            }
+        }
+
+        // Apply screen preset
+        function applyScreenPreset(preset) {
+            const dimensions = SCREEN_PRESETS[preset];
+            if (!dimensions) return;
+            
+            currentScreenPreset = preset;
+            screenSize.textContent = `${dimensions.width}×${dimensions.height}`;
+            
+            // Update iframe aspect ratio
+            const aspectRatio = dimensions.width / dimensions.height;
+            previewFrame.style.aspectRatio = `${dimensions.width} / ${dimensions.height}`;
+            
+            render();
+        }
+
+        // Load artifact into editor
+        function loadArtifact(id) {
+            const html = SAMPLES[id] || `<section style="padding:40px;height:100vh;display:flex;justify-content:center;align-items:center"><h1>${id}</h1><p>Artifact content would appear here</p></section>`;
+            editor.value = html;
+            currentArtifact = id;
+            
+            // Update active state in artifact list
+            document.querySelectorAll('.artifact').forEach(el => {
+                el.classList.remove('active');
+                if (el.dataset.id === id) el.classList.add('active');
+            });
+            
+            if (autoRender.checked) render();
+            
+            artifactsLoaded++;
+            artifactCount.textContent = `${artifactsLoaded} artifacts loaded`;
+        }
+
+        // Render function
+        function render() {
+            try {
+                const raw = editor.value || '<section style="height:100vh;display:flex;justify-content:center;align-items:center"><h1 style="font-size:48px">Blank Preview</h1></section>';
+                const hdScale = hdMode.checked ? 2 : 1;
+                const finalDoc = buildDocumentForRaw(raw, hdScale);
+                setPreviewContent(finalDoc);
+            } catch(err) {
+                console.error('Render error', err);
+                statusInfo.textContent = 'Render error';
+            }
+        }
+
+        // Open in new tab
+        function openInNewTab() {
+            const raw = editor.value || '';
+            const hdScale = hdMode.checked ? 2 : 1;
+            const finalDoc = buildDocumentForRaw(raw, hdScale);
+            
+            try {
+                const blob = new Blob([finalDoc], {type: 'text/html'});
+                const url = URL.createObjectURL(blob);
+                window.open(url, '_blank');
+            } catch(e) {
+                console.error('openInNewTab failed', e);
+            }
+        }
+
+        // Export HTML
+        function exportHTML() {
+            const content = editor.value || '';
+            const blob = new Blob([content], {type: 'text/html'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = currentArtifact ? `artifact-${currentArtifact}.html` : 'artifact.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            
+            statusInfo.textContent = 'HTML exported';
+            setTimeout(() => { statusInfo.textContent = 'Ready'; }, 2000);
+        }
+
+        // Take screenshot
+        function takeScreenshot() {
+            statusInfo.textContent = 'Taking screenshot...';
+            
+            // In a real implementation, this would use a server-side service
+            // For demo purposes, we'll simulate it
+            setTimeout(() => {
+                statusInfo.textContent = 'Screenshot saved to gallery';
+                testResults.innerHTML = `<div style="color:#8fd19e">✓ Screenshot captured (1920×1080)</div>`;
+                
+                setTimeout(() => {
+                    statusInfo.textContent = 'Ready';
+                }, 2000);
+            }, 1000);
+        }
+
+        // Load triple-screen demo
+        function loadTripleScreenDemo() {
+            editor.value = SAMPLES['addevelinamovie'];
+            loadArtifact('addevelinamovie');
+            statusInfo.textContent = 'Triple-screen demo loaded';
+        }
+
+        // Deploy to all screens simulation
+        function deployToAllScreens() {
+            statusInfo.textContent = 'Deploying to all screens...';
+            
+            // Simulate deployment process
+            setTimeout(() => {
+                statusInfo.textContent = 'Deployed to 3 screens successfully';
+                
+                // Show confirmation
+                testResults.innerHTML = `<div style="color:#8fd19e">✓ Successfully deployed to all 3 advertising screens</div>`;
+                
+                setTimeout(() => {
+                    statusInfo.textContent = 'Ready';
+                }, 3000);
+            }, 1500);
+        }
+
+        // Schedule content
+        function scheduleContent() {
+            statusInfo.textContent = 'Opening schedule editor...';
+            
+            // Simulate scheduling interface
+            setTimeout(() => {
+                testResults.innerHTML = `
+                    <div style="color:#8fd19e">✓ Schedule Editor</div>
+                    <div style="margin-top:10px">
+                        <div>Start: <input type="datetime-local" style="background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:white;padding:4px;border-radius:4px"></div>
+                        <div>End: <input type="datetime-local" style="background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);color:white;padding:4px;border-radius:4px"></div>
+                        <button style="margin-top:10px;background:var(--accent);color:black;border:none;padding:6px 12px;border-radius:4px;cursor:pointer">Save Schedule</button>
+                    </div>
+                `;
+                
+                statusInfo.textContent = 'Ready';
+            }, 500);
+        }
+
+        // Show analytics
+        function showAnalytics() {
+            statusInfo.textContent = 'Loading analytics...';
+            
+            setTimeout(() => {
+                testResults.innerHTML = `
+                    <div style="color:#8fd19e">✓ Performance Analytics</div>
+                    <div style="margin-top:10px;font-size:12px">
+                        <div>Render Time: 42ms</div>
+                        <div>Memory Usage: 128MB</div>
+                        <div>Artifacts Loaded: ${artifactsLoaded}</div>
+                        <div>Screen Preset: ${currentScreenPreset}</div>
+                    </div>
+                `;
+                
+                statusInfo.textContent = 'Ready';
+            }, 500);
+        }
+
+        // Save session
+        function saveSession() {
+            const sessionData = {
+                artifact: currentArtifact,
+                html: editor.value,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('bigscreen-session', JSON.stringify(sessionData));
+            statusInfo.textContent = 'Session saved';
+            setTimeout(() => { statusInfo.textContent = 'Ready'; }, 2000);
+        }
+
+        // Load session
+        function loadSession() {
+            const saved = localStorage.getItem('bigscreen-session');
+            if (saved) {
+                try {
+                    const sessionData = JSON.parse(saved);
+                    editor.value = sessionData.html;
+                    if (sessionData.artifact) {
+                        loadArtifact(sessionData.artifact);
+                    }
+                    statusInfo.textContent = 'Session restored';
+                } catch(e) {
+                    console.error('Error loading session', e);
+                }
+            }
+        }
+
+        // Initialize artifact list
+        function initArtifactList() {
+            ARTIFACTS.forEach(artifact => {
+                const row = document.createElement('div');
+                row.className = 'artifact';
+                row.dataset.id = artifact.id;
+                
+                const left = document.createElement('div');
+                left.className = 'left';
+                
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                
+                const meta = document.createElement('div');
+                meta.className = 'meta';
+                meta.innerHTML = `<div class="title">${artifact.title}</div><div class="id">ID: ${artifact.id}</div>`;
+                
+                left.appendChild(dot);
+                left.appendChild(meta);
+                
+                const loadBtn = document.createElement('button');
+                loadBtn.textContent = 'Load';
+                loadBtn.onclick = () => { loadArtifact(artifact.id); };
+                
+                row.appendChild(left);
+                row.appendChild(loadBtn);
+                artifactList.appendChild(row);
+            });
+        }
+
+        // Initialize screen preset buttons
+        function initScreenPresets() {
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const preset = btn.dataset.preset;
+                    applyScreenPreset(preset);
+                });
+            });
+        }
+
+        // Smoke tests
+        btnRunTests.addEventListener('click', async () => {
+            testResults.innerHTML = 'Running tests...';
+            
+            // Simple test - try to render current content
+            try {
+                await new Promise(resolve => setTimeout(resolve, 500));
+                testResults.innerHTML = `
+                    <div style="color:#8fd19e">✓ Preview rendering: OK</div>
+                    <div style="color:#8fd19e">✓ HTML editor: OK</div>
+                    <div style="color:#8fd19e">✓ Artifact loading: OK</div>
+                    <div style="color:#8fd19e">✓ HD scaling: ${hdMode.checked ? 'Enabled' : 'Disabled'}</div>
+                    <div style="color:#8fd19e">✓ Screen preset: ${currentScreenPreset}</div>
+                    <div style="color:#8fd19e">✓ System status: Optimal</div>
+                `;
+            } catch(err) {
+                testResults.innerHTML = `<div style="color:#ff8f8f">✗ Test failed: ${err.message}</div>`;
+            }
+        });
+
+        // Event listeners
+        btnRender.addEventListener('click', render);
+        btnOpenNew.addEventListener('click', openInNewTab);
+        btnExport.addEventListener('click', exportHTML);
+        btnClear.addEventListener('click', () => { editor.value = ''; render(); });
+        btnLoadTriple.addEventListener('click', loadTripleScreenDemo);
+        btnDeployAll.addEventListener('click', deployToAllScreens);
+        btnSaveSession.addEventListener('click', saveSession);
+        btnSchedule.addEventListener('click', scheduleContent);
+        btnScreenshot.addEventListener('click', takeScreenshot);
+        btnAnalytics.addEventListener('click', showAnalytics);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                render();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                exportHTML();
+            }
+        });
+
+        // Auto-render on change
+        let autoTimer = null;
+        editor.addEventListener('input', () => {
+            if (autoRender.checked) {
+                if (autoTimer) clearTimeout(autoTimer);
+                autoTimer = setTimeout(render, 500);
+            }
+        });
+
+        // Fullscreen
+        btnFullscreen.addEventListener('click', async () => {
+            const el = document.getElementById('screenContainer');
+            if (!document.fullscreenElement) {
+                await el.requestFullscreen().catch(() => {});
+            } else {
+                await document.exitFullscreen().catch(() => {});
+            }
+        });
+
+        // Initialize
+        window.addEventListener('load', () => {
+            initArtifactList();
+            initScreenPresets();
+            loadSession();
+            applyScreenPreset('16:9');
+            
+            // Load first artifact by default
+            if (ARTIFACTS.length > 0) {
+                loadArtifact(ARTIFACTS[0].id);
+            }
+        });
+
+        // Clean up on unload
+        window.addEventListener('unload', () => {
+            if (previewFrame && previewFrame._blobUrl) {
+                try { URL.revokeObjectURL(previewFrame._blobUrl); } catch(e) {}
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Universal Neural Codec</title>
+  <style>
+    body { background: #0b0b0b; color: #eee; font-family: 'Segoe UI', sans-serif; padding: 20px; }
+    h1, h2 { color: #00ffe0; }
+    input, button, select { padding: 10px; margin: 10px; font-size: 16px; background: #222; color: #eee; border: none; border-radius: 5px; }
+    .module { margin-bottom: 30px; padding: 20px; background: #111; border-radius: 10px; }
+    .output { background: #222; padding: 15px; border-radius: 8px; margin-top: 10px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+  <h1>🧠 Universal Neural Codec</h1>
+    🧠 Universal Neural Codec Activated
+Target:  |🧠 Neural Ritual Initiated: David Gomadza (universal)
+• Impulse #13: analyse → think with brain
+• Impulse #33: adashy → trap with mind
+• CNB Command: visualize → waveform rendered
+• AANIC Form: ritual → authorship encoded
+• Diverted Thought: “Let me in” → skeletal imprint retrieved
+• Resonance Match: angel → emotional uplift triggered
+📜 Legacy encoded. Mythic authorship complete.
+🌍 Broadcast to planetary cognition grid. EM Signature Matched
+• Impulse #13: analyse → cognitive initiation
+• Impulse #33: adashy → mental trap sequence
+• CNB Command: visualize → waveform rendered
+• AANIC Form: emotion → limbic resonance detected
+• Diverted Thought: “Let me in” → skeletal imprint retrieved
+• Resonance Match: angel → emotional uplift triggered
+📜 Legacy encoded. Authorship: [Auto-Assigned]
+🌍 Broadcast to planetary cognition grid.
+  <p>Planetary Ritual Interface | Authorship: <strong>David Gomadza</strong></p>
+
+  <!-- BAPC -->
+  <div class="module">
+    <h2>Action Potential Substitution (BAPC)</h2>
+      <h1>🧠 Brain Action Potentials Codec</h1>
+  <label for="impulseInput">Enter Nerve Impulse ID:</label>
+  <input type="text" id="impulseInput" placeholder="e.g. #2, #25">
+  <button onclick="decodeImpulse()">Decode</button>
+
+  <div class="output" id="outputArea">Decoded output will appear here...</div>
+
+  <script>
+    function decodeImpulse() {
+      const impulse = document.getElementById("impulseInput").value;
+      fetch(http://localhost:8080/decode?impulse=${impulse})
+        .then(response => response.text())
+        .then(data => document.getElementById("outputArea").innerText = data)
+        .catch(err => document.getElementById("outputArea").innerText = "Error decoding impulse.");
+    }
+    <input type="text" id="bapcInput" placeholder="Impulse ID (e.g. #2)">
+    <button onclick="decodeBAPC()">Decode</button>
+    <div class="output" id="bapcOutput">Awaiting action potential...</div>
+  </div>
+
+  <!-- Recursive Thought Compiler -->
+  <div class="module">
+    <h2>Recursive Thought Compiler</h2>
+    <input type="text" id="rpcInput" placeholder="Sequence (e.g. #2,#25,#7)">
+    <button onclick="compileRPC()">Compile</button>
+    <div class="output" id="rpcOutput">No sequence decoded yet...</div>
+  </div>
+
+  <!-- ADDANOTS Emergency Logic -->
+  <div class="module">
+    <h2>ADDANOTS Emergency Logic Shield</h2>
+    <select id="addanotsSelect">
+      <option value="suppression">Suppression Detected</option>
+      <option value="breakdown">Cognitive Breakdown</option>
+      <option value="override">Override Ritual</option>
+    </select>
+    <button onclick="activateADDANOTS()">Activate</button>
+    <div class="output" id="addanotsOutput">Shield status: dormant...</div>
+  </div>
+
+  <!-- CNB Wearable Codec -->
+  <div class="module">
+    <h2>CNB Motor Trigger & Visualization</h2>
+    <input type="text" id="cnbInput" placeholder="Command (e.g. visualize, trigger)">
+    <button onclick="runCNB()">Execute</button>
+    <div class="output" id="cnbOutput">CNB system awaiting input...</div>
+  </div>
+
+  <!-- AANIC Decoder -->
+    <!-- 🔁 AANIC Relay Panel -->
+<section class="aanic-relay">
+  <h3>🧠 AANIC Relay Console</h3>
+  <input type="text" id="aanic-relay-input" placeholder="Enter message">
+  <button onclick="transmitAANIC('station-01')">Transmit</button>
+  <pre id="aanic-relay-output"></pre>
+</section>
+
+<!-- 🧬 Brain Communication Converter -->
+<section class="brain-converter">
+  <h3>🧬 Brain Communication Codec</h3>
+  <input type="text" id="brain-converter-input" placeholder="Enter word">
+  <button onclick="convertBrainComm('station-01')">Convert</button>
+  <pre id="brain-converter-output"></pre>
+</section>
+
+<!-- 🧠 Neural Resonance Visualizer -->
+<section class="neural-visualizer">
+  <h3>🧠 Neural Resonance Feedback</h3>
+  <button onclick="simulateNeuralResonance()">Simulate Resonance</button>
+  <pre id="neural-resonance-output"></pre>
+</section>
+
+<!-- 🧍 Symbolic Overlay Grid -->
+<section class="symbolic-overlay">
+  <h3>🧍 Body Alphabet Mapping</h3>
+  <input type="text" id="symbolic-input" placeholder="Enter word">
+  <button onclick="mapBodyAlphabet()">Map</button>
+  <pre id="symbolic-output"></pre>
+</section>
+  <div class="module">
+    <h2>AANIC: 7 Forms of Communication</h2>
+    <select id="aanicSelect">
+      <option value="thought">Thought</option>
+      <option value="gesture">Gesture</option>
+      <option value="emotion">Emotion</option>
+      <option value="symbol">Symbol</option>
+      <option value="sound">Sound</option>
+      <option value="movement">Movement</option>
+      <option value="ritual">Ritual</option>
+    </select>
+    <button onclick="decodeAANIC()">Decode</button>
+    <div class="output" id="aanicOutput">Awaiting communication form...</div>
+  </div>
+
+  <!-- Electromagnetic Thought Divertor -->
+  <div class="module">
+    <h2>Electromagnetic Thought Divertor</h2>
+    <input type="text" id="divertorInput" placeholder="Keyword (e.g. daughter, rejuvenate)">
+    <button onclick="decodeDivertor()">Divert & Decode</button>
+    <div class="output" id="divertorOutput">Awaiting diverted thought...</div>
+  </div>
+
+  <!-- Resonant Frequency Decoder -->
+  <div class="module">
+    <h2>Resonant Frequency Decoder</h2>
+    <input type="text" id="resonantInput" placeholder="Target (e.g. angel, alien)">
+    <button onclick="decodeResonance()">Connect & Decode</button>
+    <div class="output" id="resonantOutput">Awaiting frequency match...</div>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    function decodeBAPC() {
+      const input = document.getElementById("bapcInput").value;
+      const map = {
+        "#2": "Anger → Jaws | Ritual: Defense",
+        "#25": "Aggression → Limbic Surge | Escalation",
+        "#7": "Calm → Theta Sync | Restoration"
+      };
+      document.getElementById("bapcOutput").innerText = map[input] || "Unknown impulse.";
+    }
+
+    function compileRPC() {
+      const sequence = document.getElementById("rpcInput").value.split(",");
+      let output = "🧠 Ritualized Thought Sequence:\n";
+      const map = {
+        "#2": "Anger → Jaws",
+        "#25": "Aggression → Limbic Surge",
+        "#7": "Calm → Theta Sync"
+      };
+      sequence.forEach(code => {
+        output += "• " + (map[code.trim()] || "Unknown") + "\n";
+      });
+      output += "🔁 Recursive logic applied. Mythic authorship encoded.";
+      document.getElementById("rpcOutput").innerText = output;
+    }
+
+    function activateADDANOTS() {
+      const status = document.getElementById("addanotsSelect").value;
+      const response = {
+        suppression: "🛡️ Suppression detected. Rerouting neural flow.",
+        breakdown: "⚠️ Cognitive breakdown. Emergency ritual initiated.",
+        override: "🔄 Override activated. Ritual context reset."
+      };
+      document.getElementById("addanotsOutput").innerText = response[status];
+    }
+
+    function runCNB() {
+      const command = document.getElementById("cnbInput").value.toLowerCase();
+      const response = {
+        visualize: "🧬 Visualizing waveform... Thought rendered.",
+        trigger: "⚡ Motor neuron command triggered.",
+        encode: "📜 Legacy encoded into neural act."
+      };
+      document.getElementById("cnbOutput").innerText = response[command] || "Unknown CNB command.";
+    }
+
+    function decodeAANIC() {
+      const form = document.getElementById("aanicSelect").value;
+      const response = {
+        thought: "🧠 Thought decoded as recursive packet.",
+        gesture: "🤲 Gesture mapped to motor cortex.",
+        emotion: "💓 Emotion linked to limbic signature.",
+        symbol: "🔣 Symbol interpreted as mythic glyph.",
+        sound: "🔊 Sound wave matched to cognitive resonance.",
+        movement: "🏃 Movement decoded as kinetic ritual.",
+        ritual: "🕯️ Ritual context embedded in neural act."
+      };
+      document.getElementById("aanicOutput").innerText = response[form];
+    }
+
+    function decodeDivertor() {
+      const keyword = document.getElementById("divertorInput").value.toLowerCase();
+      const decoded = {
+        daughter: "Converted via body-alphabet sequencing → EM wave → spoken form → skeletal imprint.",
+        rejuvenate: "Universal frequency trigger → angelic resonance → emotional uplift.",
+        letmein: "Frequency handshake initiated → soul imprint accessed → memory shadow retrieved."
+      };
+      document.getElementById("divertorOutput").innerText = decoded[keyword] || "Thought diverted. Awaiting resonance match...";
+    }
+
+    function decodeResonance() {
+      const target = document.getElementById("resonantInput").value.toLowerCase();
+      const decoded = {
+        angel: "✨ Resonance matched. Wings felt. Praise initiated: 'Holy! Holy! Yahweh Is Holy.'",
+        alien: "👽 Frequency locked. Leftover skeletal film detected. Movement mimicked.",
+        cobra: "🐍 Snake resonance achieved. Body mimics cobra stance. Fear-induced frequency spike.",
+        ghost: "👻 Echoes of past words felt in mouth. Emotional imprint retrieved.",
+        celebrity: "🧠 Eye contact established. Skeletal template extracted. Residual memory decoded.",
+        training7: "💪 Neural ritual triggered. Muscle memory recreated from symbolic anchor."
+      };
+      document.getElementById("resonantOutput").innerText = decoded[target] || "Frequency scanning... awaiting skeletal imprint.";
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AANIC — FFT Spectral EM → Written (by David Gomadza)</title>
+<style>
+  :root{--bg:#071017;--panel:#0f1720;--accent:#00ffd5;--muted:#9fb;}
+  body{background:var(--bg);color:#e6fff9;font-family:Inter,Segoe UI,Arial;padding:20px}
+  h1{color:var(--accent);margin:0 0 6px}
+  .brand{font-size:13px;color:var(--muted);margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+  .panel{background:var(--panel);padding:14px;border-radius:10px;box-shadow:0 6px 24px rgba(0,255,213,0.03)}
+  input[type=text], textarea, select, input[type=number] {width:100%;padding:10px;border-radius:8px;border:1px solid rgba(0,255,213,0.06);background:#020409;color:#bff}
+  button{background:var(--accent);color:#002;padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:700}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+  .small{font-size:13px;color:#9aa;margin-top:6px}
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}
+  .form-card{background:#07121a;padding:10px;border-radius:8px;min-height:70px}
+  pre.output{background:#000;padding:10px;border-radius:8px;color:#7ff;min-height:54px;overflow:auto;white-space:pre-wrap}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+  .note{font-size:12px;color:#9aa;margin-top:8px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+  <h1>AANIC — FFT Spectral EM → Written</h1>
+  <div class="brand">AANIC by <strong>David Gomadza</strong> — FFT → phoneme → text mapping (prototype)</div>
+
+  <div class="grid">
+    <!-- Left -->
+    <div class="panel">
+      <h3>🔁 AANIC Relay Console</h3>
+      <label for="aanicInput">AANIC Input (metadata):</label>
+      <input id="aanicInput" type="text" placeholder="Optional message to include in metadata">
+      <div style="margin-top:8px;" class="controls">
+        <button onclick="transmitAANIC()">Transmit</button>
+        <button class="btn-ghost" onclick="clearAll()">Clear</button>
+      </div>
+      <pre id="aanicOutput" class="output" style="margin-top:10px">AANIC Output will appear here... (AANIC by David Gomadza)</pre>
+
+      <hr style="border:none;height:12px">
+
+      <h3>🛰️ Electromagnetic Input (time-domain)</h3>
+      <label for="sampleRate">Sample rate (Hz) — required for FFT → frequency mapping</label>
+      <input id="sampleRate" type="number" value="250" min="10" step="1">
+      <label for="emRaw">EM samples (space/comma separated floats) or base64 bytes</label>
+      <textarea id="emRaw" rows="5" placeholder="e.g. 0.12 0.14 0.10 0.98 ...  OR base64 string (choose mode)"></textarea>
+      <label for="emMode">Interpret as</label>
+      <select id="emMode">
+        <option value="samples">Time-domain samples (floats)</option>
+        <option value="base64">Base64 bytes (0-255)</option>
+      </select>
+
+      <div style="margin-top:10px" class="controls">
+        <button onclick="convertEMwithFFT()">EM → Written (FFT)</button>
+        <button class="btn-ghost" onclick="previewFFT()">Preview FFT</button>
+      </div>
+
+      <div class="note">This page runs a JS FFT and maps dominant spectral peaks to phonemes using a configurable table. It's a prototype and not a real brain decoder.</div>
+
+      <h3 style="margin-top:12px">✍️ Written Output</h3>
+      <pre id="writtenOutput" class="output">—</pre>
+
+      <h3 style="margin-top:12px">📡 Metadata (AANIC)</h3>
+      <pre id="metaOutput" class="output">AANIC: by David Gomadza — metadata will appear here</pre>
+    </div>
+
+    <!-- Right -->
+    <div class="panel">
+      <h3>The 7 Forms (from FFT result)</h3>
+      <div class="form-grid">
+        <div class="form-card">
+          <strong>Form 1 — Electromagnetic (raw / peaks)</strong>
+          <pre id="form1" class="output">—</pre>
+        </div>
+        <div class="form-card">
+          <strong>Form 2 — Binary Deconstruction</strong>
+          <pre id="form2" class="output">—</pre>
+        </div>
+        <div class="form-card">
+          <strong>Form 3 — Skeletal Template</strong>
+          <pre id="form3" class="output">—</pre>
+        </div>
+        <div class="form-card">
+          <strong>Form 4 — Resonance Frequency</strong>
+          <pre id="form4" class="output">—</pre>
+        </div>
+        <div class="form-card">
+          <strong>Form 5 — Emotional Signature</strong>
+          <pre id="form5" class="output">—</pre>
+        </div>
+        <div class="form-card">
+          <strong>Form 6 — Temporal Echo</strong>
+          <pre id="form6" class="output">—</pre>
+        </div>
+        <div class="form-card">
+          <strong>Form 7 — Universal Template</strong>
+          <pre id="form7" class="output">—</pre>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>Phoneme mapping table (editable)</label>
+        <textarea id="phonemeTable" rows="8" style="width:100%;"># Format: lowHz,highHz,phoneme
+20,150,AH
+150,300,B
+300,450,K
+450,600,D
+600,900,EE
+900,1200,F
+1200,1800,G
+1800,2500,L
+2500,4000,M
+4000,6000,N
+6000,9000,OW
+9000,20000,S</textarea>
+        <div class="note">Each line: <code>lowHz,highHz,PHONEME</code>. The converter finds spectral peaks and maps them to phonemes in this table, then assembles phonemes into text.</div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* ---------- FFT implementation (Cooley–Tukey, radix-2) ----------
+   - Input: real-valued samples (array)
+   - Returns complex spectrum array: [{re,im}, ...]
+   - Pads to next power of two if needed
+*/
+function nextPowerOfTwo(n){ let p=1; while(p<n) p<<=1; return p; }
+
+function fftRadix2(real){
+  const n0 = real.length;
+  const n = nextPowerOfTwo(n0);
+  // pad with zeros
+  const re = new Array(n).fill(0);
+  for(let i=0;i<n0;i++) re[i] = real[i];
+  const im = new Array(n).fill(0);
+
+  // bit reversal
+  let j=0;
+  for(let i=1;i<n-1;i++){
+    let bit = n >> 1;
+    for(; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if(i < j){ let tmp = re[i]; re[i]=re[j]; re[j]=tmp; }
+  }
+
+  // Cooley–Tukey
+  for(let len=2; len<=n; len<<=1){
+    const ang = -2 * Math.PI / len;
+    const wlenRe = Math.cos(ang);
+    const wlenIm = Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let wRe = 1;
+      let wIm = 0;
+      for(let k=0;k<len/2;k++){
+        const uRe = re[i+k];
+        const uIm = im[i+k];
+        const vRe = re[i+k+len/2] * wRe - im[i+k+len/2] * wIm;
+        const vIm = re[i+k+len/2] * wIm + im[i+k+len/2] * wRe;
+        re[i+k] = uRe + vRe;
+        im[i+k] = uIm + vIm;
+        re[i+k+len/2] = uRe - vRe;
+        im[i+k+len/2] = uIm - vIm;
+        // update w *= wlen
+        const tmpRe = wRe * wlenRe - wIm * wlenIm;
+        wIm = wRe * wlenIm + wIm * wlenRe;
+        wRe = tmpRe;
+      }
+    }
+  }
+  const out = [];
+  for(let i=0;i<n;i++) out.push({re: re[i], im: im[i]});
+  return out;
+}
+
+/* compute magnitude spectrum and map to frequencies */
+function magnitudeSpectrum(complexSpectrum, sampleRate){
+  const n = complexSpectrum.length;
+  const mags = new Array(n/2);
+  for(let i=0;i<n/2;i++){
+    const re = complexSpectrum[i].re;
+    const im = complexSpectrum[i].im;
+    const mag = Math.sqrt(re*re + im*im);
+    const freq = i * sampleRate / n;
+    mags[i] = {bin:i, freq: freq, mag: mag};
+  }
+  return mags;
+}
+
+/* parse EM input (samples or base64) */
+function parseEMInput(raw, mode) {
+  raw = (raw||'').trim();
+  if(!raw) return [];
+  if(mode === 'base64'){
+    try{
+      const bin = atob(raw);
+      const arr = [];
+      for(let i=0;i<bin.length;i++) arr.push(bin.charCodeAt(i));
+      // convert 0..255 into -1..1 floats
+      return arr.map(b => (b/128.0) - 1.0);
+    } catch(e){ return []; }
+  } else {
+    const tokens = raw.split(/[,\\s]+/).filter(Boolean);
+    const nums = tokens.map(t => {
+      const v = parseFloat(t);
+      return isFinite(v) ? v : 0;
+    });
+    // normalize amplitudes to -1..1 if they look like larger numbers
+    const maxAbs = Math.max(1, ...nums.map(Math.abs));
+    return nums.map(v => v / maxAbs);
+  }
+}
+
+/* find top spectral peaks (non-overlapping) */
+function findSpectralPeaks(spectrum, topN=6, minFreq=20){
+  // sort by mag desc, but return frequency & mag
+  const candidates = spectrum.filter(s=>s.freq >= minFreq).slice();
+  candidates.sort((a,b)=>b.mag - a.mag);
+  const peaks = [];
+  const usedBins = new Set();
+  for(const cand of candidates){
+    // avoid close bins (simple non-overlap)
+    let tooClose = false;
+    for(const u of usedBins){
+      if(Math.abs(u - cand.bin) <= 3){ tooClose = true; break; }
+    }
+    if(!tooClose){
+      peaks.push(cand);
+      usedBins.add(cand.bin);
+    }
+    if(peaks.length >= topN) break;
+  }
+  return peaks;
+}
+
+/* parse phoneme table textarea into ranges */
+function parsePhonemeTable(text){
+  const lines = text.split('\\n').map(l=>l.trim()).filter(Boolean).filter(l=>!l.startsWith('#'));
+  const table = [];
+  for(const ln of lines){
+    const parts = ln.split(',').map(p=>p.trim());
+    if(parts.length >= 3){
+      const low = parseFloat(parts[0]);
+      const high = parseFloat(parts[1]);
+      const phon = parts[2];
+      if(!isNaN(low) && !isNaN(high) && phon) table.push({low, high, phon});
+    }
+  }
+  return table;
+}
+
+/* map frequency to phoneme using table (first-match) */
+function freqToPhoneme(freq, table){
+  for(const row of table){
+    if(freq >= row.low && freq < row.high) return row.phon;
+  }
+  return null;
+}
+
+/* simple phoneme->grapheme mapping (very naive) */
+const PHONEME_TO_TEXT = {
+  'AH':'a','B':'b','K':'k','D':'d','EE':'e','F':'f','G':'g','L':'l','M':'m','N':'n','OW':'o','S':'s'
+  // table can be extended by user
+};
+
+function phonemesToText(phonemes){
+  // join phonemes with basic mapping and attempt to make readable words
+  const letters = phonemes.map(p => PHONEME_TO_TEXT[p] || (p[0] ? p[0].toLowerCase() : ''));
+  // insert spaces every 4-7 letters deterministically
+  const joined = letters.join('');
+  let out = '';
+  let i=0;
+  while(i < joined.length){
+    const len = 3 + (i % 5);
+    out += joined.slice(i, i+len);
+    if(i+len < joined.length) out += ' ';
+    i += len;
+  }
+  return out.trim();
+}
+
+/* main converter: run FFT, detect peaks, map peaks->phonemes->text */
+function convertEMwithFFT(){
+  const raw = document.getElementById('emRaw').value;
+  const mode = document.getElementById('emMode').value;
+  const sampleRate = Number(document.getElementById('sampleRate').value) || 250;
+  const em = parseEMInput(raw, mode);
+  document.getElementById('form1').textContent = em.length ? ('samples: '+em.length+'  (showing first 200)\\n'+JSON.stringify(em.slice(0,200))) : '[no EM input]';
+
+  if(!em.length){
+    setAllFormsForText('', em, []);
+    setMeta('Empty input — AANIC by David Gomadza');
+    return;
+  }
+
+  // run FFT
+  const complex = fftRadix2(em);
+  const spectrum = magnitudeSpectrum(complex, sampleRate);
+  // find peaks
+  const peaks = findSpectralPeaks(spectrum, 8, 20);
+  const peaksText = peaks.map(p => `${p.freq.toFixed(1)}Hz (mag:${p.mag.toFixed(2)})`);
+  document.getElementById('form1').textContent = 'Peaks:\\n' + peaksText.join('\\n');
+
+  // map peaks to phonemes
+  const table = parsePhonemeTable(document.getElementById('phonemeTable').value);
+  const phonemes = peaks.map(pk => {
+    const phon = freqToPhoneme(pk.freq, table);
+    return phon || '??';
+  }).filter(Boolean);
+
+  // create a phoneme sequence (ordered by freq low→high)
+  phonemes.sort((a,b)=>a.localeCompare(b));
+  const text = phonemesToText(phonemes);
+
+  document.getElementById('writtenOutput').textContent = text || '[no mapping found]';
+  setMeta('AANIC by David Gomadza — FFT mapping applied — sampleRate=' + sampleRate);
+
+  // Fill remaining forms using text + spectral info
+  setAllFormsForText(text, em, peaks);
+}
+
+/* preview FFT (show top N peaks without conversion) */
+function previewFFT(){
+  const raw = document.getElementById('emRaw').value;
+  const mode = document.getElementById('emMode').value;
+  const sampleRate = Number(document.getElementById('sampleRate').value) || 250;
+  const em = parseEMInput(raw, mode);
+  if(!em.length){ alert('No EM input'); return; }
+  const complex = fftRadix2(em);
+  const spectrum = magnitudeSpectrum(complex, sampleRate);
+  const peaks = findSpectralPeaks(spectrum, 12, 20);
+  const text = peaks.map(p => `${p.freq.toFixed(1)}Hz — mag:${p.mag.toFixed(2)}`).join('\\n');
+  document.getElementById('form1').textContent = 'Preview FFT peaks:\\n' + text;
+}
+
+/* Fill/derive the 7 forms from text + EM peaks */
+function setAllFormsForText(text, emArray, peaks){
+  // Form 1 already set (peaks)
+  // Form 2: Binary deconstruction of text
+  if(!text){
+    document.getElementById('form2').textContent = '[no written text]';
+    document.getElementById('form3').textContent = '[no written text]';
+    document.getElementById('form4').textContent = '[no written text]';
+    document.getElementById('form5').textContent = '[no written text]';
+    document.getElementById('form6').textContent = '[no written text]';
+    document.getElementById('form7').textContent = '[no written text]';
+    return;
+  }
+  const bin = text.split('').map(c => c.charCodeAt(0).toString(2).padStart(8,'0')).join(' ');
+  document.getElementById('form2').textContent = bin.slice(0,800) + (bin.length>800 ? ' ...' : '');
+
+  // Skeletal template: initials and vowel/consonant mask
+  const words = text.split(/\\s+/).filter(Boolean);
+  const skeletal = words.map(w => {
+    const initials = w[0] ? w[0].toUpperCase() : '-';
+    const mouth = w.split('').map(ch => (/[aeiou]/i.test(ch) ? 'V' : (/[a-z]/i.test(ch) ? 'C' : '-'))).join('');
+    return initials + ':' + mouth;
+  }).slice(0,10).join(' | ');
+  document.getElementById('form3').textContent = skeletal;
+
+  // Resonance frequency: dominant peak average
+  const avgPeakFreq = peaks && peaks.length ? (peaks.reduce((s,p)=>s+p.freq,0)/peaks.length) : 0;
+  document.getElementById('form4').textContent = avgPeakFreq ? Math.round(avgPeakFreq) + ' Hz (dominant avg)' : '[no peaks]';
+
+  // Emotional signature: simple heuristic from phonemes & spectral centroid
+  const phonScore = text.split('').reduce((s,c,i)=> s + (c.charCodeAt(0) % 7), 0);
+  const centroid = peaks && peaks.length ? Math.round(peaks.reduce((s,p)=>s+p.freq*p.mag,0)/Math.max(1,peaks.reduce((s,p)=>s+p.mag,0))) : 0;
+  const emoLabels = ['Calm','Curious','Alert','Hopeful','Anxious','Pensive','Joyful','Neutral'];
+  const emoIndex = Math.abs(Math.round((phonScore + (centroid||0))/10)) % emoLabels.length;
+  document.getElementById('form5').textContent = emoLabels[emoIndex];
+
+  // Temporal echo: timestamp + fingerprint
+  const fingerprint = emArray.length ? (emArray.length + '_' + Math.abs(Math.round((emArray[0]||0)*1000))) : '0';
+  document.getElementById('form6').textContent = 'T+' + (Date.now()%100000) + 'ms | FP:' + fingerprint;
+
+  // Universal template: strip vowels and compress
+  const core = text.toLowerCase().replace(/[aeiou]/g,'*');
+  document.getElementById('form7').textContent = core.length > 300 ? core.slice(0,300) + '...' : core;
+}
+
+/* transmit AANIC (compose output) */
+function transmitAANIC(){
+  const msg = document.getElementById('aanicInput').value || '[no message]';
+  const written = document.getElementById('writtenOutput').textContent || '[no converted text]';
+  const metaStr = 'AANIC by David Gomadza — transmit at ' + new Date().toISOString();
+  document.getElementById('aanicOutput').textContent = metaStr + '\\n\\nUser message: ' + msg + '\\n\\nConverted (EM→Written): ' + written;
+  setMeta(metaStr + ' — user:' + (msg || '—'));
+}
+
+/* clear UI */
+function clearAll(){
+  document.getElementById('emRaw').value = '';
+  document.getElementById('aanicInput').value = '';
+  document.getElementById('writtenOutput').textContent = '—';
+  document.getElementById('aanicOutput').textContent = 'AANIC Output will appear here...';
+  document.getElementById('metaOutput').textContent = 'AANIC: by David Gomadza — metadata will appear here';
+  for(let i=1;i<=7;i++) document.getElementById('form'+i).textContent = '—';
+}
+
+/* set metadata */
+function setMeta(s){ document.getElementById('metaOutput').textContent = s + '\\nAANIC by David Gomadza'; }
+
+/* initial meta */
+setMeta('AANIC by David Gomadza — FFT spectral mapper ready.');
+</script>
+</body>
+</html>

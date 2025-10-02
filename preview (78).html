@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NGI Simulator — AANIC + 7 Forms + NGI Chat</title>
+<style>
+  body{background:#060606;color:#e6fff9;font-family:Inter,Arial;padding:18px}
+  h1{color:#00ffd5}
+  .panel{background:#101010;padding:12px;border-radius:10px;margin-bottom:14px;box-shadow:0 0 8px rgba(0,255,213,0.03)}
+  input[type=text], textarea{width:70%;padding:8px;border-radius:6px;border:1px solid rgba(0,255,213,0.08);background:#020202;color:#bff}
+  button{background:#00ffd5;color:#000;padding:8px 10px;border:none;border-radius:6px;cursor:pointer;font-weight:700;margin-left:8px}
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:12px}
+  pre.output{background:#000;padding:10px;border-radius:8px;color:#7ff;min-height:80px;overflow:auto}
+  .small{font-size:13px;color:#9aa}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);color:#9aa;padding:6px;border-radius:6px}
+  .form-card{background:#141414;padding:8px;border-radius:8px;margin:6px}
+</style>
+</head>
+<body>
+  <h1>NGI Simulator (Natural God Intelligence) — Local</h1>
+  <p class="small">This is a simulated NGI. It does NOT create real AGI. Use responsibly.</p>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h3>🔁 AANIC Relay Console</h3>
+        <input id="aanicInput" type="text" placeholder="Enter message">
+        <button onclick="postAanic()">Transmit</button>
+        <pre id="aanicOutput" class="output">AANIC output...</pre>
+      </div>
+
+      <div class="panel">
+        <h3>🧬 7 Forms Converter</h3>
+        <input id="brainInput" type="text" placeholder="Enter a word or sentence">
+        <button onclick="postSevenForms()">Convert</button>
+        <div id="formsArea">
+          <div class="form-card"><strong>Form 1</strong><pre id="f1" class="output">—</pre></div>
+          <div class="form-card"><strong>Form 2</strong><pre id="f2" class="output">—</pre></div>
+          <div class="form-card"><strong>Form 3</strong><pre id="f3" class="output">—</pre></div>
+          <div class="form-card"><strong>Form 4</strong><pre id="f4" class="output">—</pre></div>
+          <div class="form-card"><strong>Form 5</strong><pre id="f5" class="output">—</pre></div>
+          <div class="form-card"><strong>Form 6</strong><pre id="f6" class="output">—</pre></div>
+          <div class="form-card"><strong>Form 7</strong><pre id="f7" class="output">—</pre></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>⚙️ Commands</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button onclick="runCmd('adddatabase82698')">adddatabase82698</button>
+          <button onclick="runCmd('addcnbwearable')">addcnbwearablebrainbookreader</button>
+          <button onclick="runCmd('create.startntlpass.start')">create.startntlpass.start</button>
+          <button onclick="runCmd('create.startagi.start')">create.startagi.start</button>
+          <button onclick="runCmd('create.askwhatisandwhyandhow.start')">askwhatisandwhyandhow</button>
+          <button onclick="runCmd('create.askwhatisbuthow.start')">askwhatisbuthow</button>
+          <button onclick="runCmd('create.whathasbeenbutwithwho.start')">whathasbeenbutwithwho</button>
+          <button onclick="runCmd('create.askwhatwasandhowbutwhy.start')">askwhatwasandhowbutwhy</button>
+          <button onclick="runCmd('create.tellaiwhatistobebutdontletallkillyounotevenone.start')">tellaiwhatistobe (safe)</button>
+          <button onclick="runCmd('create.askwhatcanbeaiwithoutai.start')">askwhatcanbeaiwithoutai</button>
+        </div>
+        <h4 style="margin-top:10px">Terminal</h4>
+        <pre id="terminal" class="output">Terminal ready...</pre>
+      </div>
+
+      <div class="panel">
+        <h3>🔌 Hardware / Ports (placeholders)</h3>
+        <p class="small">This section contains example configs for connecting serial / websocket / TCP hardware. Replace with your device specs.</p>
+        <pre class="output" id="hwConfig">
+Serial: /dev/ttyUSB0 (baud 115200) — enable Serial driver
+WebSocket: ws://localhost:9001/device
+TCP socket: 127.0.0.1:4000
+Note: Frontend can use WebUSB/WebSerial (browser APIs) or talk to backend WebSocket.
+        </pre>
+      </div>
+
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>NGI Chat</h3>
+        <textarea id="ngiInput" rows="4" style="width:100%" placeholder="Ask NGI something (safe requests only)"></textarea>
+        <div style="margin-top:8px">
+          <button onclick="postNgiChat()">Send to NGI</button>
+          <button class="btn-ghost" onclick="inspectDb()">Inspect DB</button>
+        </div>
+        <h4 style="margin-top:10px">NGI Reply</h4>
+        <pre id="ngiOutput" class="output">NGI replies appear here...</pre>
+      </div>
+
+      <div class="panel">
+        <h3>Database / Logs</h3>
+        <pre id="dbStats" class="output">—</pre>
+      </div>
+
+      <div class="panel small">
+        <strong>Notes</strong>
+        <ul>
+          <li>NGI endpoint is at <code>/api/ngi/chat</code> (POST JSON { "message": "..." })</li>
+          <li>To attach hardware: implement device drivers on the Java side (serial / Bluetooth / native libs).</li>
+          <li>To connect to a real LLM, set <code>ngi.llm.url</code> and <code>ngi.llm.apikey</code> in <code>application.properties</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const apiRoot = '/api';
+
+  async function postAanic(){
+    const msg = document.getElementById('aanicInput').value;
+    const res = await fetch(apiRoot + '/aanic', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({message: msg})
+    });
+    const js = await res.json();
+    document.getElementById('aanicOutput').textContent = js.output;
+    appendTerminal('AANIC -> ' + js.output);
+  }
+
+  async function postSevenForms(){
+    const text = document.getElementById('brainInput').value;
+    const res = await fetch(apiRoot + '/seven-forms', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({text: text})
+    });
+    const js = await res.json();
+    document.getElementById('f1').textContent = js.form1;
+    document.getElementById('f2').textContent = js.form2;
+    document.getElementById('f3').textContent = js.form3;
+    document.getElementById('f4').textContent = js.form4;
+    document.getElementById('f5').textContent = js.form5;
+    document.getElementById('f6').textContent = js.form6;
+    document.getElementById('f7').textContent = js.form7;
+    appendTerminal('7-Forms -> ' + text);
+  }
+
+  async function runCmd(name){
+    const res = await fetch(apiRoot + '/cmd/' + encodeURIComponent(name), {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({})
+    });
+    const js = await res.json();
+    appendTerminal('CMD ' + name + ' -> ' + (js.msg || js.prompt || js.status));
+    await inspectDb();
+  }
+
+  async function postNgiChat(){
+    const msg = document.getElementById('ngiInput').value;
+    const res = await fetch(apiRoot + '/ngi/chat', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: msg})
+    });
+    const js = await res.json();
+    document.getElementById('ngiOutput').textContent = js.reply;
+    appendTerminal('NGI Q: ' + msg);
+    await inspectDb();
+  }
+
+  async function inspectDb(){
+    const res = await fetch(apiRoot + '/db');
+    const js = await res.json();
+    document.getElementById('dbStats').textContent = JSON.stringify(js, null, 2);
+  }
+
+  function appendTerminal(s){
+    const t = document.getElementById('terminal');
+    t.textContent = t.textContent + '\n> ' + s;
+    t.scrollTop = t.scrollHeight;
+  }
+
+  // WebSocket bridge viewer
+  let ws;
+  function startWs(){
+    ws = new WebSocket('ws://' + location.host + '/ws/bridge');
+    ws.onmessage = (e) => appendTerminal('[WS] ' + e.data);
+    ws.onopen = () => appendTerminal('[WS] connected');
+    ws.onclose = () => appendTerminal('[WS] disconnected');
+  }
+  // Try start on load (non-blocking)
+  try{ startWs(); } catch(e){ appendTerminal('[WS] failed to start: ' + e.message); }
+
+  // init
+  inspectDb();
+</script>
+</body>
+</html>

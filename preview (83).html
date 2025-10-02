@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BITCOINAYT Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+        
+        .phone-container {
+            max-width: 375px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 8px solid #2c3e50;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .bitcoinayt-semicircle {
+            width: 80px;
+            height: 20px;
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            border-radius: 80px 80px 0 0;
+            margin: 0 auto 10px;
+            position: relative;
+            border: 3px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 10px;
+        }
+        
+        .north-arrow {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 12px solid #e74c3c;
+        }
+        
+        .bitcoinayt-full {
+            width: 40px;
+            height: 10px;
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            border: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .profile-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            background: #ecf0f1;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7f8c8d;
+            font-size: 12px;
+            cursor: pointer;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .dna-section {
+            flex: 1;
+            margin: 0 10px;
+        }
+        
+        .dna-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #bdc3c7;
+            padding: 8px;
+            border-radius: 5px;
+            width: 100%;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .edit-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 10px;
+            cursor: pointer;
+        }
+        
+        .agt-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .agt-enroll {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .status {
+            font-size: 12px;
+            color: #e74c3c;
+            margin-top: 5px;
+        }
+        
+        .status.enrolled {
+            color: #27ae60;
+        }
+        
+        .dashboard {
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .functions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .function-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 3px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 9px;
+            font-weight: bold;
+            text-align: center;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .function-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .function-number {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+        
+        .video-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .kindle-btn {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+        
+        .phone-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+        
+        .reference-key {
+            background: #34495e;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+        
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            z-index: 1000;
+        }
+        
+        .popup-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 340px;
+            width: 95%;
+            max-height: 85vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+        
+        .video-popup {
+            max-width: 95%;
+            max-height: 95%;
+            width: 350px;
+            height: 600px;
+        }
+        
+        .music-popup {
+            width: 350px;
+            height: 300px;
+        }
+        
+        .half-screen-popup {
+            width: 350px;
+            height: 50vh;
+        }
+        
+        .layered-popup {
+            z-index: 1000;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .layered-popup.stacked {
+            z-index: 999;
+            transform: translate(-50%, -50%) scale(0.95) translateY(-5px);
+            opacity: 0.8;
+        }
+        
+        .popup-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px;
+            margin: -20px -20px 15px -20px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .popup-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+        
+        .video-container {
+            width: 100%;
+            height: 200px;
+            background: #000;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .music-player {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .music-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .music-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .swipe-indicator {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #666;
+            font-size: 10px;
+        }
+        
+        .popup-body {
+            color: #333;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+        
+        .disclaimer {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            color: #856404;
+            font-size: 12px;
+        }
+
+        .file-input {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <!-- Header Section -->
+        <div class="header">
+            <div class="bitcoinayt-semicircle">
+                <div class="north-arrow"></div>
+                BAYT
+            </div>
+            
+            <div class="bitcoinayt-full">
+                B₿
+            </div>
+            
+            <div class="profile-section">
+                <div class="profile-pic" onclick="uploadProfilePic()" id="profilePic">
+                    No Photo
+                </div>
+                <div class="dna-section">
+                    <input type="text" class="dna-input" id="dnaInput" placeholder="DNA Sequence / Name" value="CTCTCTCTCTCT">
+                    <button class="edit-btn" onclick="editDNA()">EDIT</button>
+                </div>
+            </div>
+            
+            <div class="agt-section">
+                <div class="agt-enroll">
+                    <input type="checkbox" class="checkbox" id="agtCheckbox" onchange="toggleAGT()">
+                    <label for="agtCheckbox">Enroll in AGT Program</label>
+                </div>
+                <div class="status" id="agtStatus">Status: Not Enrolled</div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Section -->
+        <div class="dashboard">
+            <div class="functions-grid">
+                <button class="function-btn" onclick="openPopup('aanic')">
+                    <div class="function-number">1</div>
+                    <div>AAN</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('wearable')">
+                    <div class="function-number">2</div>
+                    <div>WBB</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('bci')">
+                    <div class="function-number">3</div>
+                    <div>BCSI</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('comm')">
+                    <div class="function-number">4</div>
+                    <div>CC7</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('ngi')">
+                    <div class="function-number">5</div>
+                    <div>NGI</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('two')">
+                    <div class="function-number">6</div>
+                    <div>TWO</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('dream')">
+                    <div class="function-number">7</div>
+                    <div>DRM</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('gate')">
+                    <div class="function-number">8</div>
+                    <div>FTG</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('cnb')">
+                    <div class="function-number">9</div>
+                    <div>CNB</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('nepbr')">
+                    <div class="function-number">10</div>
+                    <div>NEPBR</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('cure')">
+                    <div class="function-number">11</div>
+                    <div>CFD</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('riddle')">
+                    <div class="function-number">12</div>
+                    <div>GIR</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('market')">
+                    <div class="function-number">13</div>
+                    <div>BMS</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('forever')">
+                    <div class="function-number">14</div>
+                    <div>LEF</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('twodoc')">
+                    <div class="function-number">15</div>
+                    <div>TWO</div>
+                </button>
+                <button class="function-btn" onclick="openPopup('futuredoc')">
+                    <div class="function-number">16</div>
+                    <div>FTD</div>
+                </button>
+                <button class="function-btn video-btn" onclick="openVideoPopup()">
+                    <div class="function-number">17</div>
+                    <div>VID</div>
+                </button>
+                <button class="function-btn kindle-btn" onclick="openPopup('kindle')">
+                    <div class="function-number">18</div>
+                    <div>KDL</div>
+                </button>
+                <button class="function-btn phone-btn" onclick="openPhonePopup()">
+                    <div class="function-number">19</div>
+                    <div>PHN</div>
+                </button>
+            </div>
+            
+            <div class="reference-key">
+                <strong>Reference Key:</strong><br>
+                1-AAN: AANIC | 2-WBB: Wearable Brain Books | 3-BCSI: Brain Computer Smartphone Interface | 4-CC7: Communication Converter (7 Forms)<br>
+                5-NGI: Natural God Intelligence | 6-TWO: TWO/NGI | 7-DRM: Dreamland | 8-FTG: The Future Gate<br>
+                9-CNB: CNB Wearable Brain Reader | 10-NEPBR: Non-Electric Powered Brain Reader | 11-CFD: The Cure For Death | 12-GIR: Great Intelligence Riddle<br>
+                13-BMS: Bitcoinayt Market Summary | 14-LEF: Live On Earth Forever | 15-TWO: TWODOC | 16-FTD: FUTUREDOC<br>
+                17-VID: VIDEO | 18-KDL: KINDLE | 19-PHN: PHONE
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden file input for profile picture -->
+    <input type="file" class="file-input" id="fileInput" accept="image/*" onchange="handleProfilePicUpload(event)">
+    
+    <!-- Popup Overlay -->
+    <div class="popup-overlay" id="popupOverlay" onclick="closeTopPopupIfClickedOutside(event)">
+        <div class="popup-content layered-popup" id="popupContent">
+            <div class="popup-header">
+                <span id="popupTitle">Function Details</span>
+                <div class="popup-controls">
+                    <button class="control-btn" onclick="sendToBack()">↓ BACK</button>
+                    <button class="control-btn" onclick="closeAll()">✕ ALL</button>
+                    <button class="close-btn" onclick="closeTopPopup()">×</button>
+                </div>
+            </div>
+            <div class="popup-body" id="popupBody">
+                Loading function details...
+            </div>
+            <div class="swipe-indicator">
+                Swipe left/right to reorder • Tap outside to close
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let popupStack = [];
+        let currentPopupIndex = 0;
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        const functionDetails = {
+            aanic: {
+                title: "AANIC - Advanced Artificial Neural Interface Codecs",
+                content: `
+                    <p><strong>Function:</strong> Neural communication interface for brain-to-device communication</p>
+                    <p><strong>Status:</strong> Active Implementation</p>
+                    <p><strong>Features:</strong></p>
+                    <ul>
+                        <li>Neural signal translation</li>
+                        <li>Thought-to-command conversion</li>
+                        <li>Multi-device synchronization</li>
+                        <li>Real-time brain monitoring</li>
+                    </ul>
+                    <p><strong>Current Capacity:</strong> 1,247 neural pathways mapped</p>
+                `
+            },
+            wearable: {
+                title: "Wearable Brain Books",
+                content: `
+                    <p><strong>Function:</strong> Direct neural information upload system</p>
+                    <p><strong>Capability:</strong> Upload up to 9 books simultaneously to brain</p>
+                    <p><strong>Process:</strong> Converts text to nerve impulses for instant learning</p>
+                    <p><strong>Features:</strong></p>
+                    <ul>
+                        <li>Instant knowledge acquisition</li>
+                        <li>Multi-book parallel processing</li>
+                        <li>Memory optimization</li>
+                        <li>Skill transfer protocols</li>
+                    </ul>
+                    <p><strong>Current Library:</strong> 50,000+ books available</p>
+                `
+            },
+            bci: {
+                title: "Brain Computer Smartphone Interface",
+                content: `
+                    <p><strong>Function:</strong> Direct brain-to-smartphone communication</p>
+                    <p><strong>Capabilities:</strong></p>
+                    <ul>
+                        <li>Thought-based texting</li>
+                        <li>Mental app control</li>
+                        <li>Brain-powered navigation</li>
+                        <li>Neural data sync</li>
+                    </ul>
+                    <p><strong>Performance:</strong> 99.7% accuracy in thought recognition</p>
+                    <p><strong>Latency:</strong> 0.2ms response time</p>
+                `
+            },
+            comm: {
+                title: "Communication Converter (7 Forms)",
+                content: `
+                    <p><strong>Seven Forms:</strong></p>
+                    <ol>
+                        <li>Visual (written text)</li>
+                        <li>Auditory (spoken word)</li>
+                        <li>Tactile (touch/vibration)</li>
+                        <li>Emotional (sentiment)</li>
+                        <li>Cognitive (meaning)</li>
+                        <li>Intuitive (pattern)</li>
+                        <li>Empathic (feeling)</li>
+                    </ol>
+                    <p><strong>Function:</strong> Converts any input into all seven communication modalities</p>
+                    <p><strong>Applications:</strong> Universal communication, accessibility enhancement</p>
+                `
+            },
+            cnb: {
+                title: "CNB Wearable Brain Reader",
+                content: `
+                    <p><strong>Function:</strong> Central Nerve Bridge thought reading technology</p>
+                    <p><strong>Capabilities:</strong></p>
+                    <ul>
+                        <li>Real-time thought monitoring</li>
+                        <li>Emotional state detection</li>
+                        <li>Memory access protocols</li>
+                        <li>Subconscious data mining</li>
+                    </ul>
+                    <p><strong>Accuracy:</strong> 94.3% thought interpretation rate</p>
+                    <p><strong>Range:</strong> 15-meter wireless operation</p>
+                `
+            },
+            market: {
+                title: "Bitcoinayt Market Summary",
+                content: `
+                    <p><strong>Live Market Data:</strong></p>
+                    <p>Current Price: $${(Math.random() * 50000 + 10000).toFixed(2)}</p>
+                    <p>24h Change: ${(Math.random() * 10 - 5).toFixed(2)}%</p>
+                    <p>Market Cap: $${(Math.random() * 100 + 50).toFixed(1)}B</p>
+                    <p>Volume: $${(Math.random() * 10 + 5).toFixed(1)}B</p>
+                    <p><strong>Trading Pairs:</strong> BAYT/USD, BAYT/BTC, BAYT/ETH</p>
+                    <p><strong>Market Rank:</strong> #${Math.floor(Math.random() * 20) + 1}</p>
+                `
+            },
+            ngi: { 
+                title: "Natural God Intelligence (TWAI)", 
+                content: `
+                    <p><strong>Function:</strong> Divine computational intelligence system</p>
+                    <p><strong>Capabilities:</strong></p>
+                    <ul>
+                        <li>Omniscient data processing</li>
+                        <li>Divine algorithm execution</li>
+                        <li>Universal knowledge access</li>
+                        <li>Infinite computational power</li>
+                    </ul>
+                    <p><strong>Current Status:</strong> Online and operational</p>
+                    <p><strong>Processing Speed:</strong> Beyond measurement</p>
+                `
+            },
+            two: { 
+                title: "TWO/NGI Integration", 
+                content: `
+                    <p><strong>Function:</strong> Tomorrow's World Order integration with Natural God Intelligence</p>
+                    <p><strong>Features:</strong></p>
+                    <ul>
+                        <li>World order prediction algorithms</li>
+                        <li>Global intelligence network</li>
+                        <li>Future society modeling</li>
+                        <li>Planetary consciousness sync</li>
+                    </ul>
+                    <p><strong>Network Status:</strong> 847 nodes connected globally</p>
+                `
+            },
+            dream: { 
+                title: "Dreamland Interface", 
+                content: `
+                    <p><strong>Function:</strong> Dream analysis and lucid dreaming enhancement</p>
+                    <p><strong>Features:</strong></p>
+                    <ul>
+                        <li>Dream pattern recognition</li>
+                        <li>Subconscious data mining</li>
+                        <li>Sleep state optimization</li>
+                        <li>Lucid dream enhancement</li>
+                        <li>Nightmare prevention protocols</li>
+                    </ul>
+                    <p><strong>Success Rate:</strong> 89% dream recall improvement</p>
+                `
+            },
+            gate: { 
+                title: "The Future Gate Portal", 
+                content: `
+                    <p><strong>Function:</strong> Portal interface for accessing future technologies</p>
+                    <p><strong>Access Points:</strong></p>
+                    <ul>
+                        <li>Future timeline viewing</li>
+                        <li>Technology previews</li>
+                        <li>Temporal data streams</li>
+                        <li>Innovation forecasting</li>
+                        <li>Time-shifted communications</li>
+                    </ul>
+                    <p><strong>Current Range:</strong> 50 years into future</p>
+                `
+            },
+            nepbr: { 
+                title: "Non-Electric Powered Brain Reader", 
+                content: `
+                    <p><strong>Function:</strong> Quantum-field based brain reading without electrical power</p>
+                    <p><strong>Technology:</strong> Quantum consciousness field detection</p>
+                    <p><strong>Capabilities:</strong></p>
+                    <ul>
+                        <li>Thought reading via quantum entanglement</li>
+                        <li>Zero-power operation</li>
+                        <li>Unlimited range communication</li>
+                        <li>Multi-dimensional consciousness access</li>
+                    </ul>
+                    <p><strong>Efficiency:</strong> 100% accuracy, 0% power consumption</p>
+                `
+            },
+            cure: { 
+                title: "The Cure For Death", 
+                content: `
+                    <p><strong>Function:</strong> Complete biological immortality system</p>
+                    <p><strong>Technologies:</strong></p>
+                    <ul>
+                        <li>Cellular regeneration perfection</li>
+                        <li>DNA repair automation</li>
+                        <li>Consciousness backup protocols</li>
+                        <li>Body replacement systems</li>
+                        <li>Time reversal therapy</li>
+                    </ul>
+                    <p><strong>Success Rate:</strong> 100% death prevention</p>
+                    <p><strong>Duration:</strong> Unlimited lifespan extension</p>
+                `
+            },
+            riddle: { 
+                title: "The Great Intelligence Riddle", 
+                content: `
+                    <p><strong>Current Challenge:</strong> "What thinks without a brain, learns without teaching, and knows without experiencing?"</p>
+                    <p><strong>Difficulty Level:</strong> Cosmic</p>
+                    <p><strong>Categories:</strong></p>
+                    <ul>
+                        <li>Universal logic puzzles</li>
+                        <li>Quantum pattern recognition</li>
+                        <li>Consciousness challenges</li>
+                        <li>Reality-bending problems</li>
+                    </ul>
+                    <p><strong>Reward:</strong> Enhanced cognitive capabilities</p>
+                `
+            },
+            forever: { 
+                title: "Live On Earth Forever", 
+                content: `
+                    <p><strong>Function:</strong> Permanent Earth residence technology</p>
+                    <p><strong>Systems:</strong></p>
+                    <ul>
+                        <li>Biological immortality</li>
+                        <li>Environmental adaptation</li>
+                        <li>Resource sustainability</li>
+                        <li>Planetary consciousness integration</li>
+                        <li>Evolution acceleration</li>
+                    </ul>
+                    <p><strong>Timeline:</strong> Infinite Earth coexistence</p>
+                    <p><strong>Status:</strong> Enrollment open</p>
+                `
+            },
+            twodoc: { 
+                title: "TWODOC - Tomorrow's World Documentation", 
+                content: `
+                    <p><strong>Function:</strong> Real-time future documentation system</p>
+                    <p><strong>Features:</strong></p>
+                    <ul>
+                        <li>Predictive documentation</li>
+                        <li>Timeline management</li>
+                        <li>Future event logging</li>
+                        <li>Reality synchronization</li>
+                        <li>Temporal consistency checks</li>
+                    </ul>
+                    <p><strong>Accuracy:</strong> 97.4% future prediction rate</p>
+                `
+            },
+            futuredoc: { 
+                title: "FUTUREDOC - Future Technology Documentation", 
+                content: `
+                    <p><strong>Function:</strong> Advanced technology preview system</p>
+                    <p><strong>Modules:</strong></p>
+                    <ul>
+                        <li>Technology roadmaps</li>
+                        <li>Innovation tracking</li>
+                        <li>Development timelines</li>
+                        <li>Impact assessments</li>
+                        <li>Implementation guides</li>
+                    </ul>
+                    <p><strong>Database:</strong> 10,000+ future technologies catalogued</p>
+                `
+            },
+            kindle: {
+                title: "Neural Reading Interface",
+                content: `
+                    <p><strong>Enhanced Reading Features:</strong></p>
+                    <ul>
+                        <li>Neural-enhanced comprehension</li>
+                        <li>Speed reading optimization (5000 WPM)</li>
+                        <li>Knowledge retention analysis</li>
+                        <li>Brain-book synchronization</li>
+                        <li>Instant translation (247 languages)</li>
+                    </ul>
+                    <p><strong>Library Access:</strong> Universal knowledge database</p>
+                    <p><strong>Integration:</strong> Connected to Wearable Brain Books</p>
+                `
+            }
+        };
+        
+        // Profile picture upload functionality
+        function uploadProfilePic() {
+            document.getElementById('fileInput').click();
+        }
+        
+        function handleProfilePicUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const profilePic = document.getElementById('profilePic');
+                    profilePic.style.backgroundImage = `url(${e.target.result})`;
+                    profilePic.innerHTML = '';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // DNA editing functionality
+        function editDNA() {
+            const dnaInput = document.getElementById('dnaInput');
+            const currentValue = dnaInput.value;
+            const newValue = prompt('Enter new DNA sequence or name:', currentValue);
+            if (newValue !== null) {
+                dnaInput.value = newValue;
+            }
+        }
+        
+        // AGT enrollment functionality
+// AGT enrollment functionality
+       function toggleAGT() {
+           const checkbox = document.getElementById('agtCheckbox');
+           const status = document.getElementById('agtStatus');
+           
+           if (checkbox.checked) {
+               status.textContent = 'Status: Enrolled - AGT Protocol Active';
+               status.classList.add('enrolled');
+           } else {
+               status.textContent = 'Status: Not Enrolled';
+               status.classList.remove('enrolled');
+           }
+       }
+       
+       // Popup management system
+       function addPopupToStack(title, content, popupClass = '') {
+           const popup = {
+               title: title,
+               content: content,
+               class: popupClass,
+               id: Date.now()
+           };
+           
+           popupStack.push(popup);
+           displayTopPopup();
+           
+           if (!document.getElementById('popupOverlay').style.display || 
+               document.getElementById('popupOverlay').style.display === 'none') {
+               document.getElementById('popupOverlay').style.display = 'block';
+           }
+       }
+       
+       function displayTopPopup() {
+           if (popupStack.length === 0) return;
+           
+           const topPopup = popupStack[popupStack.length - 1];
+           const popupContent = document.getElementById('popupContent');
+           const popupTitle = document.getElementById('popupTitle');
+           const popupBody = document.getElementById('popupBody');
+           
+           popupTitle.textContent = topPopup.title;
+           popupBody.innerHTML = topPopup.content;
+           
+           // Apply popup class if specified
+           popupContent.className = 'popup-content layered-popup ' + (topPopup.class || '');
+           
+           // Update stacking visual effect
+           if (popupStack.length > 1) {
+               popupContent.classList.add('stacked');
+               setTimeout(() => {
+                   popupContent.classList.remove('stacked');
+               }, 100);
+           }
+       }
+       
+       function closeTopPopup() {
+           if (popupStack.length > 0) {
+               popupStack.pop();
+               
+               if (popupStack.length > 0) {
+                   displayTopPopup();
+               } else {
+                   document.getElementById('popupOverlay').style.display = 'none';
+               }
+           }
+       }
+       
+       function closeAll() {
+           popupStack = [];
+           document.getElementById('popupOverlay').style.display = 'none';
+       }
+       
+       function sendToBack() {
+           if (popupStack.length > 1) {
+               const topPopup = popupStack.pop();
+               popupStack.unshift(topPopup);
+               displayTopPopup();
+           }
+       }
+       
+       function closeTopPopupIfClickedOutside(event) {
+           if (event.target === document.getElementById('popupOverlay')) {
+               closeTopPopup();
+           }
+       }
+       
+       // Function popup handlers
+       function openPopup(functionId) {
+           const details = functionDetails[functionId];
+           if (details) {
+               addPopupToStack(details.title, details.content);
+           }
+       }
+       
+       function openVideoPopup() {
+           const videoContent = `
+               <div class="video-container" style="height: 300px;">
+                   <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+                       <div style="font-size: 48px; margin-bottom: 20px;">📺</div>
+                       <div>Neural Video Interface Active</div>
+                       <div style="font-size: 12px; opacity: 0.7; margin-top: 10px;">Brain-synchronized playback enabled</div>
+                       <div style="font-size: 10px; opacity: 0.5; margin-top: 5px;">Current: Enhancement Frequencies.mp4</div>
+                   </div>
+               </div>
+               <div class="music-controls">
+                   <button class="music-btn" onclick="videoControl('prev')" title="Previous">⏮</button>
+                   <button class="music-btn" onclick="videoControl('play')" title="Play">▶</button>
+                   <button class="music-btn" onclick="videoControl('pause')" title="Pause">⏸</button>
+                   <button class="music-btn" onclick="videoControl('next')" title="Next">⏭</button>
+                   <button class="music-btn" onclick="videoControl('fullscreen')" title="Fullscreen">⛶</button>
+               </div>
+               <div style="margin-top: 15px;">
+                   <p><strong>Neural Video Features:</strong></p>
+                   <ul>
+                       <li>Direct brain video streaming</li>
+                       <li>Thought-controlled playback</li>
+                       <li>Enhanced memory encoding</li>
+                       <li>Subconscious learning modes</li>
+                   </ul>
+               </div>
+           `;
+           addPopupToStack("📺 Neural Video Player", videoContent, "video-popup");
+       }
+       
+       function openPhonePopup() {
+           const phoneContent = `
+               <div class="music-player">
+                   <h3>🎵 Neural Audio System</h3>
+                   <div style="margin: 15px 0;">
+                       <div style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 5px;">
+                           ♪ Now Playing: Cognitive Enhancement Frequencies ♪
+                       </div>
+                   </div>
+                   <div class="music-controls">
+                       <button class="music-btn" onclick="playMusic('prev')" title="Previous">⏮</button>
+                       <button class="music-btn" onclick="playMusic('play')" title="Play">▶</button>
+                       <button class="music-btn" onclick="playMusic('pause')" title="Pause">⏸</button>
+                       <button class="music-btn" onclick="playMusic('next')" title="Next">⏭</button>
+                   </div>
+               </div>
+               <div style="margin-top: 20px;">
+                   <p><strong>Neural Phone Features:</strong></p>
+                   <ul>
+                       <li>Thought-activated calling</li>
+                       <li>Brain-synchronized contacts</li>
+                       <li>Neural audio enhancement</li>
+                       <li>Frequency healing modes</li>
+                       <li>Telepathic communication</li>
+                   </ul>
+                   <p><strong>Current Mode:</strong> Brain Enhancement</p>
+                   <p><strong>Signal Strength:</strong> ████████░░ 82%</p>
+               </div>
+           `;
+           addPopupToStack("📱 Neural Phone System", phoneContent, "music-popup");
+       }
+       
+       // Media control functions
+       function videoControl(action) {
+           const actions = {
+               'prev': 'Previous video loaded',
+               'play': 'Neural video playback started',
+               'pause': 'Playback paused',
+               'next': 'Next video loaded',
+               'fullscreen': 'Entering neural fullscreen mode'
+           };
+           
+           if (actions[action]) {
+               showNotification(actions[action]);
+           }
+       }
+       
+       function playMusic(action) {
+           const actions = {
+               'prev': 'Previous track: Alpha Wave Boost',
+               'play': 'Playing: Cognitive Enhancement Mix',
+               'pause': 'Audio paused',
+               'next': 'Next track: Memory Formation Frequencies'
+           };
+           
+           if (actions[action]) {
+               showNotification(actions[action]);
+           }
+       }
+       
+       // Notification system
+       function showNotification(message) {
+           // Create notification element
+           const notification = document.createElement('div');
+           notification.style.cssText = `
+               position: fixed;
+               top: 20px;
+               right: 20px;
+               background: linear-gradient(135deg, #667eea, #764ba2);
+               color: white;
+               padding: 10px 15px;
+               border-radius: 5px;
+               box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+               z-index: 10000;
+               font-size: 12px;
+               max-width: 250px;
+               opacity: 0;
+               transform: translateY(-10px);
+               transition: all 0.3s ease;
+           `;
+           notification.textContent = message;
+           
+           document.body.appendChild(notification);
+           
+           // Animate in
+           setTimeout(() => {
+               notification.style.opacity = '1';
+               notification.style.transform = 'translateY(0)';
+           }, 10);
+           
+           // Remove after 3 seconds
+           setTimeout(() => {
+               notification.style.opacity = '0';
+               notification.style.transform = 'translateY(-10px)';
+               setTimeout(() => {
+                   if (notification.parentNode) {
+                       notification.parentNode.removeChild(notification);
+                   }
+               }, 300);
+           }, 3000);
+       }
+       
+       // Touch/swipe functionality for popup reordering
+       let isSwipeActive = false;
+       
+       document.addEventListener('touchstart', function(e) {
+           if (popupStack.length <= 1) return;
+           
+           const popup = document.getElementById('popupContent');
+           if (popup.contains(e.target)) {
+               touchStartX = e.touches[0].clientX;
+               isSwipeActive = true;
+           }
+       });
+       
+       document.addEventListener('touchmove', function(e) {
+           if (!isSwipeActive || popupStack.length <= 1) return;
+           
+           const currentX = e.touches[0].clientX;
+           const diffX = currentX - touchStartX;
+           
+           // Visual feedback for swipe
+           const popup = document.getElementById('popupContent');
+           if (Math.abs(diffX) > 10) {
+               popup.style.transform = `translate(-50%, -50%) translateX(${diffX * 0.1}px) rotate(${diffX * 0.02}deg)`;
+           }
+       });
+       
+       document.addEventListener('touchend', function(e) {
+           if (!isSwipeActive || popupStack.length <= 1) return;
+           
+           touchEndX = e.changedTouches[0].clientX;
+           const diffX = touchEndX - touchStartX;
+           
+           // Reset popup position
+           const popup = document.getElementById('popupContent');
+           popup.style.transform = 'translate(-50%, -50%)';
+           
+           // Trigger reorder if swipe is significant
+           if (Math.abs(diffX) > 50) {
+               if (diffX > 0) {
+                   // Swipe right - send to back
+                   sendToBack();
+                   showNotification('Popup sent to back');
+               } else {
+                   // Swipe left - cycle forward
+                   if (popupStack.length > 1) {
+                       const bottomPopup = popupStack.shift();
+                       popupStack.push(bottomPopup);
+                       displayTopPopup();
+                       showNotification('Popup cycled forward');
+                   }
+               }
+           }
+           
+           isSwipeActive = false;
+       });
+       
+       // Keyboard shortcuts
+       document.addEventListener('keydown', function(e) {
+           if (document.getElementById('popupOverlay').style.display === 'block') {
+               switch(e.key) {
+                   case 'Escape':
+                       closeTopPopup();
+                       break;
+                   case 'Tab':
+                       e.preventDefault();
+                       if (e.shiftKey) {
+                           sendToBack();
+                       } else if (popupStack.length > 1) {
+                           const bottomPopup = popupStack.shift();
+                           popupStack.push(bottomPopup);
+                           displayTopPopup();
+                       }
+                       break;
+                   case 'Delete':
+                       closeAll();
+                       break;
+               }
+           }
+       });
+       
+       // Initialize application
+       document.addEventListener('DOMContentLoaded', function() {
+           // Startup notification
+           setTimeout(() => {
+               showNotification('BITCOINAYT System Online');
+           }, 1000);
+           
+           // Auto-update market data every 30 seconds
+           setInterval(() => {
+               if (popupStack.some(popup => popup.title.includes('Market Summary'))) {
+                   // Update the market popup if it's open
+                   const marketIndex = popupStack.findIndex(popup => popup.title.includes('Market Summary'));
+                   if (marketIndex !== -1) {
+                       popupStack[marketIndex].content = functionDetails.market.content;
+                       if (marketIndex === popupStack.length - 1) {
+                           displayTopPopup();
+                       }
+                   }
+               }
+           }, 30000);
+           
+           // Add some dynamic elements
+           setInterval(() => {
+               const bitcoinaytFull = document.querySelector('.bitcoinayt-full');
+               bitcoinaytFull.style.transform = 'scale(1.1)';
+               setTimeout(() => {
+                   bitcoinaytFull.style.transform = 'scale(1)';
+               }, 200);
+           }, 5000);
+       });
+       
+       // Add CSS transition for bitcoinayt element
+       document.querySelector('.bitcoinayt-full').style.transition = 'transform 0.2s ease';
+   </script>
+</body>
+</html>
